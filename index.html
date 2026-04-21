@@ -2,8 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>PROJECT KUNGFU — MASTER SYSTEM v5.7 TIMER</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover,user-scalable=yes">
+<meta name="theme-color" content="#020617">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>PROJECT KUNGFU — MASTER SYSTEM v5.8 MOBILE</title>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -391,15 +394,163 @@ table.cock-road td{width:14px;height:14px;border:0.5px solid #eedde0;vertical-al
 .tmr-btn-pause{background:#d97706;color:white}
 .tmr-btn-reset{background:var(--bg2);color:var(--text2);border:1px solid var(--border2);grid-column:1/-1}
 
+/* ═══════════════════════════════════════════════════════════
+   MOBILE RESPONSIVE LAYER (v5.6) — Samsung A72 & all Android
+   A72 portrait viewport ≈ 412px. Breakpoint at 768px catches
+   all phones; <480px gets extra tightening.
+═══════════════════════════════════════════════════════════ */
+
+/* Hamburger button — hidden on desktop */
+.mobile-menu-btn{display:none;position:fixed;top:10px;left:10px;z-index:900;background:var(--bg3);border:1px solid var(--border2);color:#22d3ee;width:44px;height:44px;border-radius:8px;font-size:20px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.4)}
+.mobile-menu-btn:active{transform:scale(0.95);background:var(--bg4)}
+.sidebar-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:898;backdrop-filter:blur(2px)}
+.sidebar-backdrop.show{display:block}
+
+/* Close X button inside mobile sidebar */
+.mobile-sidebar-close{display:none;position:absolute;top:8px;right:8px;background:var(--bg4);border:1px solid var(--border2);color:var(--text2);width:32px;height:32px;border-radius:6px;font-size:18px;line-height:1;cursor:pointer;z-index:10}
+
+@media (max-width: 768px){
+  /* ── App container: switch to column, sidebar as drawer ── */
+  .app{flex-direction:column;min-height:100vh}
+
+  /* ── Sidebar → slide-in drawer from left ── */
+  .sidebar{
+    position:fixed;
+    top:0;left:0;
+    width:88vw;max-width:320px;
+    min-width:unset;
+    height:100vh;
+    transform:translateX(-100%);
+    transition:transform .28s ease;
+    z-index:899;
+    box-shadow:4px 0 16px rgba(0,0,0,0.5);
+  }
+  .sidebar.mobile-open{transform:translateX(0)}
+  .mobile-menu-btn{display:flex;align-items:center;justify-content:center}
+  .mobile-sidebar-close{display:flex;align-items:center;justify-content:center}
+
+  /* Give the sidebar logo room for the close button */
+  .sb-logo{padding-right:44px}
+
+  /* ── Main area: full width, extra top padding for hamburger ── */
+  .main{padding:58px 10px 16px 10px;width:100%}
+  .page-hdr{margin-bottom:8px;flex-wrap:wrap;gap:6px}
+  .page-title{font-size:14px;letter-spacing:0.04em}
+
+  /* ── Big road: smaller cells so more fits ── */
+  table.big-road td{width:16px;height:16px}
+  .circle{width:12px;height:12px;border-width:1.5px;margin:2px auto}
+  .tieBadge{font-size:5px;padding:1px 2px}
+
+  /* ── Derived roads: stack into 1 column on small phones ── */
+  .derived-row{grid-template-columns:1fr;gap:6px;margin-bottom:8px}
+  .dcard{padding:6px}
+  table.eye-road td, table.small-road td, table.cock-road td{width:12px;height:12px}
+  .eye-red, .eye-blue{width:8px;height:8px;border-width:1.2px;margin:2px auto}
+  .small-red, .small-blue{width:7px;height:7px;margin:2.5px auto}
+  .cock-slash{width:11px;height:11px;font-size:10px}
+
+  /* ── Bottom grid: collapse from 4 cols to 1 col; cards stack ── */
+  .bottom-grid{grid-template-columns:1fr;gap:10px}
+  .bottom-grid .card{grid-column:unset !important;grid-row:unset !important}
+  .card{padding:10px}
+
+  /* ── Input controls: keep 2×3 but bigger tap targets ── */
+  .ctrl-grid{gap:6px}
+  .ctrl-grid button{min-height:48px;font-size:13px}
+
+  /* ── Session stats sub-grids: keep 2 cols, tighten ── */
+  .stats-grid{gap:5px}
+  .stat-box{padding:5px 3px}
+  .stat-num{font-size:15px}
+  .stat-lbl{font-size:8px}
+  .sess-sum-row{grid-template-columns:1fr 1fr;gap:5px}
+
+  /* ── Road signal summary: keep 3 cols but tighter ── */
+  .rs-grid{gap:3px}
+  .fbox{padding:5px 4px}
+  .fbox-val{font-size:10px}
+
+  /* ── Recommendation card ── */
+  .rec-main{font-size:18px}
+  .rec-sub{font-size:11px}
+
+  /* ── Signal factors grid: keep 2 cols ── */
+  .factors-grid{gap:4px}
+
+  /* ── Bet display grids ── */
+  .og-bet-display{gap:6px}
+  .og-stats{gap:5px}
+  .og-controls{gap:5px}
+  .og-controls button{min-height:42px;font-size:11px}
+
+  /* ── Betting tabs: keep 2×2 but a bit taller for tap ── */
+  .bt-tab{min-height:44px;font-size:12px;padding:8px 4px}
+
+  /* ── Form inputs: prevent iOS/Android zoom on focus ── */
+  .field input, .field select, select{font-size:16px !important;min-height:40px}
+  input[type="number"]{font-size:16px !important}
+
+  /* ── Modals fit mobile ── */
+  .modal-card{max-width:94vw;width:94vw;max-height:86vh}
+  .modal-body{padding:10px}
+
+  /* ── Timer controls ── */
+  .tmr-controls button{min-height:42px}
+  .sf-grid{grid-template-columns:40px repeat(4,1fr) !important}
+}
+
+/* ── Ultra-small phones (< 400px): extra tightening ── */
+@media (max-width: 400px){
+  .main{padding:56px 6px 12px 6px}
+  .page-title{font-size:12px}
+  table.big-road td{width:14px;height:14px}
+  .circle{width:10px;height:10px;margin:1.5px auto}
+  .card{padding:8px}
+  .ctrl-grid button{min-height:46px;font-size:12px}
+  .rs-grid{grid-template-columns:1fr 1fr 1fr}
+  .fbox{padding:4px 3px}
+  .stats-grid{grid-template-columns:1fr 1fr 1fr}
+  .stat-num{font-size:13px}
+}
+
+/* ── Landscape on phones: allow sidebar to be inline again if wide enough ── */
+@media (min-width: 600px) and (max-width: 900px) and (orientation: landscape){
+  /* Keep drawer behavior but shrink the sidebar trigger area needs */
+  .main{padding:12px 12px 16px 12px}
+  .page-hdr{padding-left:54px}
+}
+
+/* ── Touch device: kill hover states that get stuck after tap ── */
+@media (hover: none){
+  .btn:hover, .og-btn:hover, .bt-tab:hover, .mobile-menu-btn:hover{
+    background: inherit;
+    transform: none;
+  }
+}
+
+/* ── Safe-area padding for notched phones (A72 has no notch, but future-proofs) ── */
+@supports (padding: max(0px)){
+  .main{padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right))}
+  .mobile-menu-btn{top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left))}
+}
+
 </style>
 </head>
 <body>
+<!-- Mobile hamburger (visible <768px) -->
+<button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileSidebar()" aria-label="Open menu">☰</button>
+<!-- Backdrop behind drawer (tap to close) -->
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeMobileSidebar()"></div>
+
 <div class="app">
 <!-- ═══════════ SIDEBAR ═══════════ -->
-<div class="sidebar">
+<div class="sidebar" id="sidebar">
+  <!-- Mobile-only close button -->
+  <button class="mobile-sidebar-close" onclick="closeMobileSidebar()" aria-label="Close menu">×</button>
   <div class="sb-logo">
     <h1>⚔ Project Kungfu</h1>
-    <div class="sub">MASTER SYSTEM v5.5</div>
+    <div class="sub">MASTER SYSTEM v5.8</div>
   </div>
 
   <!-- Hidden input for baseBet used by prediction engine -->
@@ -1251,8 +1402,38 @@ function toggleWinLossDisplay(){
   window._winLossDisplayMode = (window._winLossDisplayMode === 'pct') ? 'count' : 'pct';
   scheduleRender();
 }
+
+// ════════════════════════════════════════════════════
+// MOBILE SIDEBAR DRAWER (v5.6)
+// ════════════════════════════════════════════════════
+function toggleMobileSidebar(){
+  const sb = document.getElementById('sidebar');
+  const bd = document.getElementById('sidebarBackdrop');
+  if(!sb || !bd) return;
+  const isOpen = sb.classList.contains('mobile-open');
+  if(isOpen){ closeMobileSidebar(); } else { openMobileSidebar(); }
+}
+function openMobileSidebar(){
+  const sb = document.getElementById('sidebar');
+  const bd = document.getElementById('sidebarBackdrop');
+  if(sb) sb.classList.add('mobile-open');
+  if(bd) bd.classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeMobileSidebar(){
+  const sb = document.getElementById('sidebar');
+  const bd = document.getElementById('sidebarBackdrop');
+  if(sb) sb.classList.remove('mobile-open');
+  if(bd) bd.classList.remove('show');
+  document.body.style.overflow = '';
+}
+// Auto-close drawer when window resizes back to desktop
+window.addEventListener('resize', function(){
+  if(window.innerWidth > 768){ closeMobileSidebar(); }
+});
+
 document.addEventListener('keydown', function(e){
-  if(e.key === 'Escape'){ closeLegend(); closeSignalsModal(); }
+  if(e.key === 'Escape'){ closeLegend(); closeSignalsModal(); closeMobileSidebar(); }
 });
 
 // ════════════════════════════════════════════════════
