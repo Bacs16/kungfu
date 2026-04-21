@@ -1,0 +1,2996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>PROJECT KUNGFU — MASTER SYSTEM v5.7 TIMER</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#020617;--bg2:#0a1128;--bg3:#0f172a;--bg4:#1e293b;
+  --border:#1e3a5f;--border2:#2d4a6e;
+  --red:#dc2626;--blue:#2563eb;--green:#16a34a;--gold:#f59e0b;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Rajdhani',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.app{display:flex;min-height:100vh}
+.sidebar{width:260px;min-width:260px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sb-logo{padding:14px 16px;border-bottom:1px solid var(--border);text-align:center}
+.sb-logo h1{font-size:14px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase}
+.sb-logo .sub{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text3);margin-top:2px}
+.sb-sec{padding:11px 13px;border-bottom:1px solid var(--border)}
+.sb-sec-title{font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+.field{margin-bottom:7px}
+.field label{display:block;font-size:10px;color:var(--text2);margin-bottom:3px;font-weight:600}
+.field input{width:100%;background:var(--bg4);border:1px solid var(--border2);border-radius:5px;color:white;padding:5px 8px;font-size:12px;font-family:'Share Tech Mono',monospace}
+.field input:focus{outline:none;border-color:#3b82f6}
+.pnl-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.pnl-box{background:var(--bg4);border-radius:5px;padding:6px;text-align:center}
+.pnl-num{font-size:15px;font-weight:700;font-family:'Share Tech Mono',monospace}
+.pnl-lbl{font-size:8px;color:var(--text3);margin-top:1px;text-transform:uppercase;letter-spacing:0.04em}
+.stop-alert{background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.35);border-radius:5px;padding:8px;font-size:10px;font-weight:600;color:#fca5a5;display:none;margin-top:6px;line-height:1.4}
+.pat-item{display:flex;align-items:center;gap:5px;padding:3px 0;border-bottom:1px solid var(--border)}
+.pat-item:last-child{border-bottom:none}
+.pat-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.pat-name{font-weight:600;font-size:9px;flex:1;line-height:1.2}
+.pat-pct{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--gold)}
+.no-pat{font-size:10px;color:var(--text3);text-align:center;padding:6px 0}
+.leg-row{display:flex;align-items:center;gap:6px;font-size:10px;margin-bottom:4px}
+
+/* ═══════════════════════════════════
+   OSCAR GRIND SIDEBAR SECTION
+═══════════════════════════════════ */
+.og-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.og-status{font-size:8px;padding:2px 7px;border-radius:10px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase}
+.og-status.active{background:rgba(34,197,94,0.2);color:#4ade80}
+.og-status.idle{background:rgba(100,116,139,0.2);color:#94a3b8}
+.og-status.stopped{background:rgba(239,68,68,0.2);color:#fca5a5}
+
+.og-bet-display{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:8px 0}
+.og-bet-box{background:var(--bg4);border-radius:7px;padding:8px;text-align:center;border:1px solid transparent;transition:.25s}
+.og-bet-box.cur{border-color:#22d3ee;box-shadow:0 0 8px rgba(34,211,238,0.25)}
+.og-bet-box.nxt-win{border-color:#22c55e}
+.og-bet-box.nxt-loss{border-color:#ef4444}
+.og-bet-lbl{font-size:8px;color:var(--text3);text-transform:uppercase;letter-spacing:0.04em}
+.og-bet-amt{font-size:16px;font-weight:700;font-family:'Share Tech Mono',monospace;margin-top:3px;color:#22d3ee}
+
+.og-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin:8px 0}
+.og-stat{background:var(--bg4);border-radius:5px;padding:5px;text-align:center}
+.og-stat-num{font-size:13px;font-weight:700;font-family:'Share Tech Mono',monospace}
+.og-stat-lbl{font-size:7px;color:var(--text3);text-transform:uppercase;margin-top:1px}
+
+.og-pnl{background:var(--bg4);border-radius:7px;padding:8px;margin:6px 0}
+.og-pnl-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+.og-pnl-row:last-child{margin-bottom:0}
+.og-pnl-label{font-size:9px;color:var(--text3)}
+.og-pnl-val{font-size:11px;font-weight:700;font-family:'Share Tech Mono',monospace}
+
+.og-streak-bar{display:flex;gap:2px;flex-wrap:wrap;margin:5px 0}
+.og-dot{width:8px;height:8px;border-radius:50%}
+.og-dot.w{background:#22c55e}
+.og-dot.l{background:#ef4444}
+
+.og-controls{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}
+.og-btn{padding:8px 4px;border:none;border-radius:7px;cursor:pointer;font-weight:700;font-family:'Rajdhani',sans-serif;font-size:11px;letter-spacing:0.03em;text-transform:uppercase;transition:transform .1s,opacity .1s}
+.og-btn:hover{transform:scale(1.03);opacity:.9}
+.og-btn:active{transform:scale(.97)}
+.og-btn-start{background:#22d3ee;color:#020617;grid-column:1/-1}
+.og-btn-win{background:#16a34a;color:white}
+.og-btn-loss{background:#dc2626;color:white}
+.og-btn-undo{background:#854d0e;color:#fde68a}
+.og-btn-end{background:var(--bg4);color:var(--text2);border:1px solid var(--border2);grid-column:1/-1}
+.og-alert{border-radius:5px;padding:7px;font-size:9px;font-weight:600;line-height:1.4;margin-top:5px;display:none}
+.og-alert.win{background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.35);color:#4ade80}
+.og-alert.loss{background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.35);color:#fca5a5}
+.og-alert.info{background:rgba(34,211,238,0.08);border:1px solid rgba(34,211,238,0.25);color:#67e8f9}
+.txt-green{color:#4ade80}
+.txt-red{color:#f87171}
+
+/* ═══════════════════════════════════
+   BETTING SYSTEM TABS
+═══════════════════════════════════ */
+.bt-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:8px;background:var(--bg4);padding:4px;border-radius:7px}
+.bt-tab{padding:8px 4px;border:none;background:transparent;color:var(--text3);font-weight:700;font-family:'Rajdhani',sans-serif;font-size:11px;letter-spacing:0.04em;text-transform:uppercase;cursor:pointer;border-radius:5px;transition:.15s;display:flex;align-items:center;justify-content:center;gap:3px}
+.bt-tab.active{background:var(--bg2);color:#22d3ee;box-shadow:0 0 6px rgba(34,211,238,0.2)}
+.bt-tab:hover:not(.active){color:var(--text2);background:rgba(100,116,139,0.1)}
+.bt-panel{display:none}
+.bt-panel.active{display:block}
+
+/* ═══════════════════════════════════
+   LABOUCHERE & FIBONACCI (reuse og-* styling where possible)
+═══════════════════════════════════ */
+.lb-seq-box{background:var(--bg4);border-radius:7px;padding:7px;margin:6px 0;min-height:40px}
+.lb-seq-lbl{font-size:8px;color:var(--text3);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px}
+.lb-seq-nums{display:flex;flex-wrap:wrap;gap:3px}
+.lb-num{background:var(--bg2);border:1px solid var(--border2);border-radius:4px;padding:2px 6px;font-family:'Share Tech Mono',monospace;font-size:10px;font-weight:700;color:var(--text)}
+.lb-num.edge{background:rgba(34,211,238,0.15);border-color:#22d3ee;color:#22d3ee}
+.lb-num.crossed{text-decoration:line-through;opacity:0.4;color:var(--text3)}
+.lb-num.added{background:rgba(245,158,11,0.15);border-color:#f59e0b;color:#fde68a}
+.lb-empty{font-size:9px;color:var(--text3);text-align:center;padding:6px 0;font-style:italic}
+
+.fib-seq-box{background:var(--bg4);border-radius:7px;padding:7px;margin:6px 0}
+.fib-pos-row{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+.fib-pos-lbl{font-size:8px;color:var(--text3);text-transform:uppercase;letter-spacing:0.04em}
+.fib-pos-val{font-family:'Share Tech Mono',monospace;font-size:11px;font-weight:700;color:#22d3ee}
+
+/* Loss streak blinking animation */
+@keyframes lossBlink {
+  0%, 100% { background: rgba(239,68,68,0.3); box-shadow: 0 0 12px rgba(239,68,68,0.6); }
+  50%      { background: rgba(239,68,68,0.08); box-shadow: 0 0 4px rgba(239,68,68,0.2); }
+}
+.stat-box.loss-alert {
+  animation: lossBlink 0.8s ease-in-out infinite;
+  border: 1px solid rgba(239,68,68,0.5);
+}
+.stat-box.loss-alert .stat-num { color: #fca5a5 !important; }
+
+/* Win streak celebration animation (mirror of loss-alert, in green) */
+@keyframes winBlink {
+  0%, 100% { background: rgba(34,197,94,0.3); box-shadow: 0 0 12px rgba(34,197,94,0.6); }
+  50%      { background: rgba(34,197,94,0.08); box-shadow: 0 0 4px rgba(34,197,94,0.2); }
+}
+.stat-box.win-alert {
+  animation: winBlink 0.8s ease-in-out infinite;
+  border: 1px solid rgba(34,197,94,0.5);
+}
+.stat-box.win-alert .stat-num { color: #86efac !important; }
+
+/* Road Signal Summary — consensus-based animated glow */
+@keyframes signalGlowR {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(220,38,38,0.3), 0 0 8px rgba(220,38,38,0.2); }
+  50%      { box-shadow: 0 0 0 1px rgba(220,38,38,0.8), 0 0 16px rgba(220,38,38,0.55); }
+}
+@keyframes signalGlowB {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(37,99,235,0.3), 0 0 8px rgba(37,99,235,0.2); }
+  50%      { box-shadow: 0 0 0 1px rgba(37,99,235,0.8), 0 0 16px rgba(37,99,235,0.55); }
+}
+@keyframes signalGlowG {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(34,197,94,0.35), 0 0 10px rgba(34,197,94,0.25); }
+  50%      { box-shadow: 0 0 0 1px rgba(34,197,94,0.85), 0 0 20px rgba(34,197,94,0.65); }
+}
+.rs-grid .fbox { transition: box-shadow .3s, border .3s; border: 1px solid transparent; position: relative; }
+
+/* Majority consensus (2 of 3 agree) */
+.rs-grid .fbox.priority-r {
+  border-color: rgba(220,38,38,0.6);
+  animation: signalGlowR 1.6s ease-in-out infinite;
+}
+.rs-grid .fbox.priority-b {
+  border-color: rgba(37,99,235,0.6);
+  animation: signalGlowB 1.6s ease-in-out infinite;
+}
+.rs-grid .fbox.priority-r::before,
+.rs-grid .fbox.priority-b::before {
+  content: '★';
+  position: absolute;
+  top: -6px;
+  right: 4px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.rs-grid .fbox.priority-r::before { color: #fca5a5; }
+.rs-grid .fbox.priority-b::before { color: #93c5fd; }
+
+/* Full consensus (3 of 3 agree) — green pulse on all three */
+.rs-grid .fbox.consensus-all {
+  border-color: rgba(34,197,94,0.6);
+  animation: signalGlowG 1.4s ease-in-out infinite;
+}
+.rs-grid .fbox.consensus-all::before {
+  content: '✓';
+  position: absolute;
+  top: -6px;
+  right: 4px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #86efac;
+}
+
+/* Legend button + Modal */
+.legend-btn {
+  width: 100%;
+  background: var(--bg4);
+  color: var(--text2);
+  border: 1px solid var(--border2);
+  border-radius: 7px;
+  padding: 8px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: .15s;
+}
+.legend-btn:hover { background: var(--bg3); color: var(--text); }
+
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(2,6,23,0.8);
+  z-index: 1000;
+  backdrop-filter: blur(4px);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.show { display: flex; }
+.modal-card {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  padding: 18px 20px;
+  max-width: 420px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: modalIn 0.2s ease-out;
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.95) translateY(-10px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+.modal-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-title {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.modal-close {
+  background: none;
+  border: none;
+  color: var(--text3);
+  font-size: 22px;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0 4px;
+  transition: color .15s;
+}
+.modal-close:hover { color: var(--text); }
+.modal-body .leg-row { font-size: 12px; margin-bottom: 8px; }
+
+/* ═══════════════════════════════════
+   MAIN CONTENT
+═══════════════════════════════════ */
+.main{flex:1;padding:12px;overflow-x:hidden;min-width:0}
+.page-hdr{margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.page-title{font-size:18px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase}
+.page-title span{color:#ef4444}
+.road-lbl{font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:3px}
+.big-road-wrap{background:#fff;border:1px solid #b0c0d0;border-radius:6px;overflow-x:auto;margin-bottom:8px;padding:3px}
+table.big-road{border-collapse:collapse}
+table.big-road td{width:20px;height:20px;border:0.5px solid #c8d4e0;vertical-align:middle;padding:0}
+.circle{width:15px;height:15px;border-radius:50%;margin:2px auto;border:2px solid;position:relative}
+.red{border-color:#dc2626}.blue{border-color:#2563eb}
+.tieBadge{position:absolute;top:-4px;right:-4px;background:#16a34a;color:white;font-size:6px;padding:1px 2px;border-radius:3px;font-weight:bold;line-height:1}
+.derived-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.dcard{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:7px}
+.dcard-title{font-size:9px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
+.derived-board-wrap{overflow-x:auto}
+table.derived-road{border-collapse:collapse}
+table.eye-road td{width:14px;height:14px;border:0.5px solid #dde4ee;vertical-align:middle;padding:0;background:#f4f6fb}
+.eye-red{width:10px;height:10px;border-radius:50%;margin:2px auto;border:1.5px solid #dc2626;background:transparent}
+.eye-blue{width:10px;height:10px;border-radius:50%;margin:2px auto;border:1.5px solid #2563eb;background:transparent}
+table.small-road td{width:14px;height:14px;border:0.5px solid #e8e4dd;vertical-align:middle;padding:0;background:#faf8f0}
+.small-red{width:9px;height:9px;border-radius:50%;margin:2.5px auto;background:#dc2626}
+.small-blue{width:9px;height:9px;border-radius:50%;margin:2.5px auto;background:#2563eb}
+table.cock-road td{width:14px;height:14px;border:0.5px solid #eedde0;vertical-align:middle;padding:0;background:#fdf0f2}
+.cock-slash{width:13px;height:13px;margin:auto;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;line-height:1}
+.cock-red{color:#dc2626}.cock-blue{color:#2563eb}
+.bottom-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px}
+.card-title{font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:7px;display:flex;align-items:center;gap:4px}
+.ctdot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.sig-row{display:flex;justify-content:center;align-items:center;gap:12px;margin-bottom:6px}
+.sig-item{text-align:center}
+.sig-lbl{font-size:8px;color:var(--text3);margin-bottom:2px;text-transform:uppercase;letter-spacing:0.04em}
+.predCircle{width:16px;height:16px;border-radius:50%;margin:auto}
+.pred-red{background:#dc2626;box-shadow:0 0 6px rgba(220,38,38,0.5)}
+.pred-blue{background:#2563eb;box-shadow:0 0 6px rgba(37,99,235,0.5)}
+.pred-gray{background:#334155}
+.factors-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.fbox{background:var(--bg4);border-radius:4px;padding:4px 5px}
+.fbox-name{font-size:7px;color:var(--text3);margin-bottom:1px;text-transform:uppercase;letter-spacing:0.03em}
+.fbox-val{font-size:9px;font-weight:700}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.stat-box{background:var(--bg4);border-radius:4px;padding:6px;text-align:center}
+.stat-num{font-size:17px;font-weight:700;font-family:'Share Tech Mono',monospace}
+.stat-lbl{font-size:7px;color:var(--text3);text-transform:uppercase;margin-top:1px}
+.history-dots{display:flex;flex-wrap:wrap;gap:2px;margin-top:5px}
+.hd{width:10px;height:10px;border-radius:50%;border:1.5px solid;display:inline-block;flex-shrink:0}
+.hd-b{border-color:#dc2626;background:rgba(220,38,38,0.2)}
+.hd-p{border-color:#2563eb;background:rgba(37,99,235,0.2)}
+.hd-t{border-color:#16a34a;background:rgba(22,163,74,0.2)}
+.rec-main{font-size:17px;font-weight:700;text-align:center;margin-bottom:4px;line-height:1.2}
+.rec-sub{font-size:9px;color:var(--text2);text-align:center;line-height:1.4;margin-bottom:4px}
+.conf-wrap{background:var(--bg4);border-radius:3px;height:5px;overflow:hidden;margin-bottom:3px}
+.conf-bar{height:100%;border-radius:3px;transition:width 0.4s,background 0.4s}
+.conf-lbl{font-size:8px;color:var(--text3);text-align:center;font-family:'Share Tech Mono',monospace}
+.bet-row{display:flex;align-items:center;justify-content:center;gap:5px;margin:4px 0;font-size:10px;font-weight:700}
+.bet-dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.badges{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-bottom:4px}
+.badge{font-size:8px;font-weight:700;padding:1px 5px;border-radius:6px;letter-spacing:0.03em;text-transform:uppercase}
+.b-hot{background:rgba(220,38,38,0.25);color:#fca5a5}
+.b-chop{background:rgba(100,116,139,0.25);color:#cbd5e1}
+.b-skip{background:rgba(245,158,11,0.2);color:#fde68a}
+.b-big{background:rgba(168,85,247,0.2);color:#d8b4fe}
+.b-pat{background:rgba(34,197,94,0.2);color:#86efac}
+.ap-item{background:var(--bg4);border-radius:4px;padding:4px 6px;display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
+.ap-name{font-size:9px;font-weight:700}
+.ap-pct{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--gold)}
+.ap-badge{font-size:7px;padding:1px 4px;border-radius:3px;background:rgba(34,197,94,0.15);color:#86efac;font-weight:700}
+.no-pattern{font-size:9px;color:var(--text3);text-align:center;padding:6px 0}
+.ctrl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+.btn{padding:9px 6px;border:none;border-radius:7px;cursor:pointer;font-weight:700;font-family:'Rajdhani',sans-serif;font-size:13px;letter-spacing:0.04em;text-transform:uppercase;transition:transform 0.1s,opacity 0.1s}
+.btn:hover{transform:scale(1.03);opacity:0.9}
+.btn:active{transform:scale(0.97)}
+.btn-b{background:#dc2626;color:white}
+.btn-p{background:#2563eb;color:white}
+.btn-t{background:#16a34a;color:white}
+.btn-u{background:#854d0e;color:#fde68a}
+.btn-r{background:var(--bg4);color:var(--text2);border:1px solid var(--border2)}
+.btn-full{grid-column:1/-1}
+.rs-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
+
+/* Session summary stats row (appears in both Session Stats and Road Signal Summary) */
+.sess-sum-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}
+.sess-sum-box{background:var(--bg4);border-radius:5px;padding:6px 4px;text-align:center;border:1px solid var(--border)}
+.sess-sum-box.sess-clickable{cursor:pointer;transition:border-color .15s,background .15s}
+.sess-sum-box.sess-clickable:hover{border-color:#3b82f6;background:rgba(59,130,246,0.08)}
+.sess-sum-box.sess-clickable:active{transform:scale(0.97)}
+.sess-sum-num{font-size:13px;font-weight:700;font-family:'Share Tech Mono',monospace;line-height:1.1}
+.sess-sum-lbl{font-size:7px;color:var(--text3);text-transform:uppercase;margin-top:2px;letter-spacing:0.04em;line-height:1.1}
+.sess-sum-sep{border-top:1px solid var(--border);margin:8px 0 0}
+.sess-sum-title{font-size:8px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3);margin:6px 0 4px}
+
+/* ═══════════════════════════════════
+   STREAK FREQUENCY TABLE (v5.6)
+═══════════════════════════════════ */
+.sf-title{font-size:8px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3);margin:10px 0 4px}
+.sf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:var(--bg4);border-radius:5px;padding:4px}
+.sf-cell{background:var(--bg2);border-radius:3px;padding:4px 2px;text-align:center;font-family:'Share Tech Mono',monospace;font-size:11px;font-weight:700;line-height:1.1;min-height:22px;display:flex;align-items:center;justify-content:center;position:relative}
+.sf-cell.sf-hdr{background:transparent;color:var(--text3);font-size:9px;letter-spacing:0.05em;font-family:'Rajdhani',sans-serif;font-weight:700}
+.sf-cell.sf-hdr-row{background:transparent;color:var(--text3);font-size:8px;text-align:right;padding-right:4px;justify-content:flex-end;letter-spacing:0.05em}
+.sf-cell.sf-w{color:#4ade80}
+.sf-cell.sf-l{color:#f87171}
+.sf-cell.sf-peak{color:#fde68a;font-size:10px}
+.sf-cell.sf-zero{color:var(--text3);opacity:0.55}
+.sf-cell.sf-hot{box-shadow:inset 0 0 0 1px rgba(239,68,68,0.4)}
+.sf-row{display:contents}
+
+/* ═══════════════════════════════════
+   SESSION TIMER (v5.7)
+═══════════════════════════════════ */
+.tmr-wrap{background:var(--bg4);border-radius:6px;padding:8px;margin-top:8px;border:1px solid var(--border2)}
+.tmr-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.tmr-label{font-size:8px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3)}
+.tmr-status{font-size:7px;padding:2px 6px;border-radius:8px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase}
+.tmr-status.running{background:rgba(34,197,94,0.22);color:#4ade80}
+.tmr-status.paused{background:rgba(245,158,11,0.22);color:#fbbf24}
+.tmr-status.idle{background:rgba(100,116,139,0.22);color:#94a3b8}
+.tmr-display{font-family:'Share Tech Mono',monospace;font-size:26px;font-weight:700;text-align:center;color:#22d3ee;letter-spacing:0.08em;line-height:1;padding:4px 0;text-shadow:0 0 10px rgba(34,211,238,0.3)}
+.tmr-display.paused{color:#fbbf24;text-shadow:0 0 10px rgba(251,191,36,0.3)}
+.tmr-display.idle{color:#64748b;text-shadow:none}
+.tmr-controls{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px}
+.tmr-btn{padding:6px 4px;border:none;border-radius:5px;cursor:pointer;font-weight:700;font-family:'Rajdhani',sans-serif;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;transition:transform .1s,opacity .1s}
+.tmr-btn:hover{transform:scale(1.03);opacity:.9}
+.tmr-btn:active{transform:scale(0.97)}
+.tmr-btn:disabled{opacity:0.35;cursor:not-allowed;transform:none}
+.tmr-btn-start{background:#16a34a;color:white}
+.tmr-btn-pause{background:#d97706;color:white}
+.tmr-btn-reset{background:var(--bg2);color:var(--text2);border:1px solid var(--border2);grid-column:1/-1}
+
+</style>
+</head>
+<body>
+<div class="app">
+<!-- ═══════════ SIDEBAR ═══════════ -->
+<div class="sidebar">
+  <div class="sb-logo">
+    <h1>⚔ Project Kungfu</h1>
+    <div class="sub">MASTER SYSTEM v5.5</div>
+  </div>
+
+  <!-- Hidden input for baseBet used by prediction engine -->
+  <input type="hidden" id="baseBet" value="50">
+
+  <!-- ═══ BETTING SYSTEMS (Tabbed: Oscar / Labouchere / Fibonacci / Martingale) ═══ -->
+  <div class="sb-sec">
+    <div class="sb-sec-title">💰 Betting System</div>
+
+    <!-- Tabs -->
+    <div class="bt-tabs">
+      <button class="bt-tab active" data-bt="og" onclick="btSwitch('og')">🎯 Oscar</button>
+      <button class="bt-tab" data-bt="lb" onclick="btSwitch('lb')">📋 Labouchere</button>
+      <button class="bt-tab" data-bt="fib" onclick="btSwitch('fib')">🌀 Fibonacci</button>
+      <button class="bt-tab" data-bt="mart" onclick="btSwitch('mart')">🎲 Martingale</button>
+    </div>
+
+    <!-- ══════════ PANEL: OSCAR GRIND ══════════ -->
+    <div class="bt-panel active" id="bt-panel-og">
+      <div class="og-header">
+        <div class="sb-sec-title" style="margin-bottom:0">🎯 Oscar Grind</div>
+        <span class="og-status idle" id="og-status">IDLE</span>
+      </div>
+
+      <!-- Config -->
+      <div class="field"><label>OG Base Bet (₱)</label><input type="number" id="og-base" value="20" min="5" step="5"></div>
+      <div class="field"><label>Consec. Loss Stop</label><input type="number" id="og-loss-stop" value="6" min="1" max="20" step="1"></div>
+
+      <!-- Current / Next Bet Display -->
+      <div class="og-bet-display">
+        <div class="og-bet-box cur">
+          <div class="og-bet-lbl">Current Bet</div>
+          <div class="og-bet-amt" id="og-cur-bet">—</div>
+        </div>
+        <div class="og-bet-box" id="og-next-box">
+          <div class="og-bet-lbl">Next Bet</div>
+          <div class="og-bet-amt" id="og-next-bet">—</div>
+        </div>
+      </div>
+
+      <!-- P&L / Stats -->
+      <div class="og-pnl">
+        <div class="og-pnl-row">
+          <span class="og-pnl-label">Session P/L</span>
+          <span class="og-pnl-val" id="og-pnl">₱0</span>
+        </div>
+        <div class="og-pnl-row">
+          <span class="og-pnl-label">Cycle Target</span>
+          <span class="og-pnl-val" id="og-target" style="color:var(--gold)">₱0</span>
+        </div>
+      </div>
+
+      <!-- Win / Loss stats -->
+      <div class="og-stats">
+        <div class="og-stat">
+          <div class="og-stat-num txt-green" id="og-wins">0</div>
+          <div class="og-stat-lbl">Wins</div>
+        </div>
+        <div class="og-stat">
+          <div class="og-stat-num txt-red" id="og-losses">0</div>
+          <div class="og-stat-lbl">Losses</div>
+        </div>
+        <div class="og-stat">
+          <div class="og-stat-num" id="og-streak-disp" style="color:#94a3b8">—</div>
+          <div class="og-stat-lbl">Streak</div>
+        </div>
+      </div>
+
+      <!-- Last 12 results dots -->
+      <div class="og-streak-bar" id="og-dots"></div>
+
+      <!-- Alert -->
+      <div class="og-alert" id="og-alert"></div>
+
+      <!-- Controls -->
+      <div class="og-controls">
+        <button class="og-btn og-btn-start" onclick="ogStart()">▶ Start Oscar Grind</button>
+        <button class="og-btn og-btn-win" onclick="ogResult(true)">WIN</button>
+        <button class="og-btn og-btn-loss" onclick="ogResult(false)">LOSS</button>
+        <button class="og-btn og-btn-undo" onclick="ogUndo()">↩ Undo</button>
+        <button class="og-btn og-btn-end" onclick="ogReset()">⟳ Reset OG</button>
+      </div>
+    </div>
+
+    <!-- ══════════ PANEL: LABOUCHERE ══════════ -->
+    <div class="bt-panel" id="bt-panel-lb">
+      <div class="og-header">
+        <div class="sb-sec-title" style="margin-bottom:0">📋 Labouchere</div>
+        <span class="og-status idle" id="lb-status">IDLE</span>
+      </div>
+
+      <!-- Config -->
+      <div class="field"><label>LB Base Unit (₱)</label><input type="number" id="lb-unit" value="10" min="5" step="5"></div>
+      <div class="field"><label>Profit Goal Sequence</label><input type="text" id="lb-seq-input" value="1,2,3,2,1" placeholder="e.g. 1,2,3,2,1"></div>
+      <div class="field"><label>Table Max Bet (₱)</label><input type="number" id="lb-max" value="5000" min="100" step="100"></div>
+
+      <!-- Current Sequence Display -->
+      <div class="lb-seq-box">
+        <div class="lb-seq-lbl">Current Sequence (units)</div>
+        <div class="lb-seq-nums" id="lb-seq-nums"><span class="lb-empty">Press Start to begin</span></div>
+      </div>
+
+      <!-- Current / Next Bet Display -->
+      <div class="og-bet-display">
+        <div class="og-bet-box cur">
+          <div class="og-bet-lbl">Current Bet</div>
+          <div class="og-bet-amt" id="lb-cur-bet">—</div>
+        </div>
+        <div class="og-bet-box" id="lb-next-box">
+          <div class="og-bet-lbl">Next Bet</div>
+          <div class="og-bet-amt" id="lb-next-bet">—</div>
+        </div>
+      </div>
+
+      <!-- P&L -->
+      <div class="og-pnl">
+        <div class="og-pnl-row">
+          <span class="og-pnl-label">Session P/L</span>
+          <span class="og-pnl-val" id="lb-pnl">₱0</span>
+        </div>
+        <div class="og-pnl-row">
+          <span class="og-pnl-label">Cycle Goal</span>
+          <span class="og-pnl-val" id="lb-goal" style="color:var(--gold)">₱0</span>
+        </div>
+      </div>
+
+      <!-- Win / Loss stats -->
+      <div class="og-stats">
+        <div class="og-stat">
+          <div class="og-stat-num txt-green" id="lb-wins">0</div>
+          <div class="og-stat-lbl">Wins</div>
+        </div>
+        <div class="og-stat">
+          <div class="og-stat-num txt-red" id="lb-losses">0</div>
+          <div class="og-stat-lbl">Losses</div>
+        </div>
+        <div class="og-stat">
+          <div class="og-stat-num" id="lb-streak-disp" style="color:#94a3b8">—</div>
+          <div class="og-stat-lbl">Streak</div>
+        </div>
+      </div>
+
+      <!-- Dots -->
+      <div class="og-streak-bar" id="lb-dots"></div>
+
+      <!-- Alert -->
+      <div class="og-alert" id="lb-alert"></div>
+
+      <!-- Controls -->
+      <div class="og-controls">
+        <button class="og-btn og-btn-start" onclick="lbStart()">▶ Start Labouchere</button>
+        <button class="og-btn og-btn-win" onclick="lbResult(true)">WIN</button>
+        <button class="og-btn og-btn-loss" onclick="lbResult(false)">LOSS</button>
+        <button class="og-btn og-btn-undo" onclick="lbUndo()">↩ Undo</button>
+        <button class="og-btn og-btn-end" onclick="lbReset()">⟳ Reset LB</button>
+      </div>
+    </div>
+
+    <!-- ══════════ PANEL: FIBONACCI ══════════ -->
+    <div class="bt-panel" id="bt-panel-fib">
+      <div class="og-header">
+        <div class="sb-sec-title" style="margin-bottom:0">🌀 Fibonacci</div>
+        <span class="og-status idle" id="fib-status">IDLE</span>
+      </div>
+
+      <!-- Config -->
+      <div class="field"><label>FIB Base Unit (₱)</label><input type="number" id="fib-unit" value="20" min="5" step="5"></div>
+      <div class="field"><label>Max Sequence Position</label><input type="number" id="fib-max-pos" value="10" min="3" max="15" step="1"></div>
+
+      <!-- Sequence Display -->
+      <div class="fib-seq-box">
+        <div class="lb-seq-lbl">Fibonacci Sequence (units)</div>
+        <div class="lb-seq-nums" id="fib-seq-nums"></div>
+        <div class="fib-pos-row">
+          <span class="fib-pos-lbl">Current Position</span>
+          <span class="fib-pos-val" id="fib-pos">—</span>
+        </div>
+      </div>
+
+      <!-- Current / Next Bet Display -->
+      <div class="og-bet-display">
+        <div class="og-bet-box cur">
+          <div class="og-bet-lbl">Current Bet</div>
+          <div class="og-bet-amt" id="fib-cur-bet">—</div>
+        </div>
+        <div class="og-bet-box" id="fib-next-box">
+          <div class="og-bet-lbl">Next Bet</div>
+          <div class="og-bet-amt" id="fib-next-bet">—</div>
+        </div>
+      </div>
+
+      <!-- P&L -->
+      <div class="og-pnl">
+        <div class="og-pnl-row">
+          <span class="og-pnl-label">Session P/L</span>
+          <span class="og-pnl-val" id="fib-pnl">₱0</span>
+        </div>
+        <div class="og-pnl-row">
+          <span class="og-pnl-label">Peak Position</span>
+          <span class="og-pnl-val" id="fib-peak" style="color:var(--gold)">0</span>
+        </div>
+      </div>
+
+      <!-- Win / Loss stats -->
+      <div class="og-stats">
+        <div class="og-stat">
+          <div class="og-stat-num txt-green" id="fib-wins">0</div>
+          <div class="og-stat-lbl">Wins</div>
+        </div>
+        <div class="og-stat">
+          <div class="og-stat-num txt-red" id="fib-losses">0</div>
+          <div class="og-stat-lbl">Losses</div>
+        </div>
+        <div class="og-stat">
+          <div class="og-stat-num" id="fib-streak-disp" style="color:#94a3b8">—</div>
+          <div class="og-stat-lbl">Streak</div>
+        </div>
+      </div>
+
+      <!-- Dots -->
+      <div class="og-streak-bar" id="fib-dots"></div>
+
+      <!-- Alert -->
+      <div class="og-alert" id="fib-alert"></div>
+
+      <!-- Controls -->
+      <div class="og-controls">
+        <button class="og-btn og-btn-start" onclick="fibStart()">▶ Start Fibonacci</button>
+        <button class="og-btn og-btn-win" onclick="fibResult(true)">WIN</button>
+        <button class="og-btn og-btn-loss" onclick="fibResult(false)">LOSS</button>
+        <button class="og-btn og-btn-undo" onclick="fibUndo()">↩ Undo</button>
+        <button class="og-btn og-btn-end" onclick="fibReset()">⟳ Reset FIB</button>
+      </div>
+    </div>
+
+    <!-- ══════════ PANEL: MARTINGALE ══════════ -->
+    <div class="bt-panel" id="bt-panel-mart">
+      <div class="og-header">
+        <div class="sb-sec-title" style="margin-bottom:0">🎲 Martingale</div>
+        <span class="og-status idle" id="mart-status">IDLE</span>
+      </div>
+
+      <!-- Mode dropdown: Original or Reverse -->
+      <div class="field">
+        <label>Mode</label>
+        <select id="mart-mode" onchange="martOnModeChange()" style="width:100%;background:var(--bg4);border:1px solid var(--border2);color:white;padding:5px 8px;font-size:12px;border-radius:5px;font-family:'Share Tech Mono',monospace">
+          <option value="original">Original (double on LOSS)</option>
+          <option value="reverse">Reverse / Paroli (double on WIN)</option>
+        </select>
+      </div>
+
+      <!-- Config -->
+      <div class="field"><label>MART Base Bet (₱)</label><input type="number" id="mart-base" value="20" min="5" step="5"></div>
+      <div class="field"><label>Max Bet Cap (₱)</label><input type="number" id="mart-cap" value="640" min="10" step="10"></div>
+      <div class="field" id="mart-resetwins-field"><label>Reset After N Wins (Reverse)</label><input type="number" id="mart-resetwins" value="3" min="1" max="10" step="1"></div>
+
+      <!-- Current / Next Bet Display -->
+      <div class="og-bet-display">
+        <div class="og-bet-box cur">
+          <div class="og-bet-lbl">Current Bet</div>
+          <div class="og-bet-amt" id="mart-cur-bet">—</div>
+        </div>
+        <div class="og-bet-box" id="mart-next-box">
+          <div class="og-bet-lbl">Next Bet</div>
+          <div class="og-bet-amt" id="mart-next-bet">—</div>
+        </div>
+      </div>
+
+      <!-- P&L / Stats -->
+      <div class="og-pnl">
+        <div class="og-pnl-row">
+          <span class="og-pnl-label">Session P/L</span>
+          <span class="og-pnl-val" id="mart-pnl">₱0</span>
+        </div>
+        <div class="og-pnl-row">
+          <span class="og-pnl-label">Step / Multiplier</span>
+          <span class="og-pnl-val" id="mart-step" style="color:var(--gold)">x1</span>
+        </div>
+      </div>
+
+      <!-- Win / Loss stats -->
+      <div class="og-stats">
+        <div class="og-stat">
+          <div class="og-stat-num txt-green" id="mart-wins">0</div>
+          <div class="og-stat-lbl">Wins</div>
+        </div>
+        <div class="og-stat">
+          <div class="og-stat-num txt-red" id="mart-losses">0</div>
+          <div class="og-stat-lbl">Losses</div>
+        </div>
+        <div class="og-stat">
+          <div class="og-stat-num" id="mart-streak-disp" style="color:#94a3b8">—</div>
+          <div class="og-stat-lbl">Streak</div>
+        </div>
+      </div>
+
+      <!-- Last 12 results dots -->
+      <div class="og-streak-bar" id="mart-dots"></div>
+
+      <!-- Alert -->
+      <div class="og-alert" id="mart-alert"></div>
+
+      <!-- Controls -->
+      <div class="og-controls">
+        <button class="og-btn og-btn-start" onclick="martStart()">▶ Start Martingale</button>
+        <button class="og-btn og-btn-win" onclick="martResult(true)">WIN</button>
+        <button class="og-btn og-btn-loss" onclick="martResult(false)">LOSS</button>
+        <button class="og-btn og-btn-undo" onclick="martUndo()">↩ Undo</button>
+        <button class="og-btn og-btn-end" onclick="martReset()">⟳ Reset MART</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Pattern Radar -->
+  <div class="sb-sec">
+    <div class="sb-sec-title">📐 Pattern Radar</div>
+    <div id="patternRadar"><div class="no-pat">Enter results to begin</div></div>
+  </div>
+
+  <!-- Legend (now a modal button) -->
+  <div class="sb-sec">
+    <button class="legend-btn" onclick="openSignalsModal()" style="margin-bottom:6px;background:rgba(168,85,247,0.1);border-color:rgba(168,85,247,0.3);color:#d8b4fe">📊 Signals &amp; Patterns</button>
+    <button class="legend-btn" onclick="openLegend()">🗺 View Legend</button>
+  </div>
+</div>
+
+<!-- ═══════════ SIGNALS & PATTERNS MODAL (v5.2) ═══════════ -->
+<div class="modal-overlay" id="signalsModal" onclick="if(event.target===this)closeSignalsModal()">
+  <div class="modal-card" style="max-width:560px;width:100%">
+    <div class="modal-hdr">
+      <div class="modal-title">📊 Signals &amp; Patterns</div>
+      <button class="modal-close" onclick="closeSignalsModal()">×</button>
+    </div>
+    <div class="modal-body" style="padding-top:4px">
+
+      <!-- Signal Analysis section -->
+      <div class="card" style="margin-bottom:10px">
+        <div class="card-title"><span class="ctdot" style="background:#a855f7"></span>Signal Analysis</div>
+        <div class="sig-row">
+          <div class="sig-item"><div class="sig-lbl">Banker</div><div class="predCircle pred-gray" id="sig-b-circle"></div></div>
+          <div style="color:#1e3a5f;font-size:14px">|</div>
+          <div class="sig-item"><div class="sig-lbl">Player</div><div class="predCircle pred-gray" id="sig-p-circle"></div></div>
+        </div>
+        <div class="factors-grid" id="factorsGrid">
+          <div class="fbox" style="grid-column:1/-1"><div class="fbox-name">Status</div><div class="fbox-val" style="color:var(--text3)">Enter results</div></div>
+        </div>
+      </div>
+
+      <!-- Pattern Detection section -->
+      <div class="card">
+        <div class="card-title"><span class="ctdot" style="background:#22c55e"></span>Pattern Detection</div>
+        <div id="activePatterns"><div class="no-pattern">Waiting for data...</div></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ LEGEND MODAL ═══════════ -->
+<div class="modal-overlay" id="legendModal" onclick="if(event.target===this)closeLegend()">
+  <div class="modal-card">
+    <div class="modal-hdr">
+      <div class="modal-title">🗺 Legend</div>
+      <button class="modal-close" onclick="closeLegend()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="leg-row"><span style="width:14px;height:14px;border-radius:50%;border:2px solid #dc2626;display:inline-block;flex-shrink:0"></span>Banker — Big Road</div>
+      <div class="leg-row"><span style="width:14px;height:14px;border-radius:50%;border:2px solid #2563eb;display:inline-block;flex-shrink:0"></span>Player — Big Road</div>
+      <div class="leg-row"><span style="width:12px;height:12px;border-radius:50%;border:1.5px solid #dc2626;display:inline-block;flex-shrink:0"></span>Big Eye: Trend (R)</div>
+      <div class="leg-row"><span style="width:12px;height:12px;border-radius:50%;border:1.5px solid #2563eb;display:inline-block;flex-shrink:0"></span>Big Eye: Change (B)</div>
+      <div class="leg-row"><span style="width:11px;height:11px;border-radius:50%;background:#dc2626;display:inline-block;flex-shrink:0"></span>Small Rd: Trend</div>
+      <div class="leg-row"><span style="width:11px;height:11px;border-radius:50%;background:#2563eb;display:inline-block;flex-shrink:0"></span>Small Rd: Change</div>
+      <div class="leg-row"><span style="font-size:14px;font-weight:900;color:#dc2626;line-height:1;flex-shrink:0">/</span>Cockroach: Trend</div>
+      <div class="leg-row"><span style="font-size:14px;font-weight:900;color:#2563eb;line-height:1;flex-shrink:0">/</span>Cockroach: Change</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ MAIN CONTENT (UNCHANGED) ═══════════ -->
+<div class="main">
+  <div class="page-hdr">
+    <div class="page-title">🧠 <span></span> Baccarat System</div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text3)" id="roundCount">Round 0</div>
+  </div>
+  <div class="road-lbl">📋 Big Road (Main Road)</div>
+  <div class="big-road-wrap"><table class="big-road" id="bigRoad"></table></div>
+  <div class="derived-row">
+    <div class="dcard">
+      <div class="dcard-title">👁 Big Eye Boy <span style="font-weight:400;opacity:0.6">(hollow circles)</span></div>
+      <div class="derived-board-wrap"><table class="derived-road eye-road" id="bigEyeRoad"></table></div>
+    </div>
+    <div class="dcard">
+      <div class="dcard-title">🔵 Small Road <span style="font-weight:400;opacity:0.6">(filled dots)</span></div>
+      <div class="derived-board-wrap"><table class="derived-road small-road" id="smallRoad"></table></div>
+    </div>
+    <div class="dcard">
+      <div class="dcard-title">🪲 Cockroach Pig <span style="font-weight:400;opacity:0.6">(slashes)</span></div>
+      <div class="derived-board-wrap"><table class="derived-road cock-road" id="cockroachRoad"></table></div>
+    </div>
+  </div>
+  <div class="bottom-grid">
+    <!-- LEFT SIDE: Input Controls -->
+    <div class="card" style="grid-column:span 2;grid-row:span 2">
+      <div class="card-title"><span class="ctdot" style="background:#3b82f6"></span>Input Controls</div>
+      <div class="ctrl-grid">
+        <button class="btn btn-b" onclick="add('B')">🔴 BANKER</button>
+        <button class="btn btn-p" onclick="add('P')">🔵 PLAYER</button>
+        <button class="btn btn-t" onclick="add('T')">🟢 TIE</button>
+        <button class="btn btn-u" onclick="undo()">↩ UNDO</button>
+        <button class="btn btn-r btn-full" onclick="resetGame()">⟳ RESET SESSION</button>
+      </div>
+
+      <!-- Streak Frequency Table (v5.6) -->
+      <div class="sf-title">📊 Bet Streak Frequencies</div>
+      <div class="sf-grid" style="grid-template-columns:44px repeat(4,1fr)">
+        <div class="sf-cell sf-hdr-row"></div>
+        <div class="sf-cell sf-hdr">×2</div>
+        <div class="sf-cell sf-hdr">×3</div>
+        <div class="sf-cell sf-hdr">×4</div>
+        <div class="sf-cell sf-hdr">×5+</div>
+
+        <div class="sf-cell sf-hdr-row">Win</div>
+        <div class="sf-cell sf-w sf-zero" id="sf-w-2">0</div>
+        <div class="sf-cell sf-w sf-zero" id="sf-w-3">0</div>
+        <div class="sf-cell sf-w sf-zero" id="sf-w-4">0</div>
+        <div class="sf-cell sf-w sf-zero" id="sf-w-5">0</div>
+
+        <div class="sf-cell sf-hdr-row">Loss</div>
+        <div class="sf-cell sf-l sf-zero" id="sf-l-2">0</div>
+        <div class="sf-cell sf-l sf-zero" id="sf-l-3">0</div>
+        <div class="sf-cell sf-l sf-zero" id="sf-l-4">0</div>
+        <div class="sf-cell sf-l sf-zero" id="sf-l-5">0</div>
+
+        <div class="sf-cell sf-hdr-row">Peak</div>
+        <div class="sf-cell sf-peak sf-zero" id="sf-peak-2">—</div>
+        <div class="sf-cell sf-peak sf-zero" id="sf-peak-3">—</div>
+        <div class="sf-cell sf-peak sf-zero" id="sf-peak-4">—</div>
+        <div class="sf-cell sf-peak sf-zero" id="sf-peak-5">—</div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE TOP: Session Stats -->
+    <div class="card">
+      <div class="card-title"><span class="ctdot" style="background:#f59e0b"></span>Session Stats</div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-num" id="st-rounds">0</div><div class="stat-lbl">Rounds</div></div>
+        <div class="stat-box"><div class="stat-num" id="st-streak">—</div><div class="stat-lbl">Streak</div></div>
+        <div class="stat-box"><div class="stat-num" id="st-b">0</div><div class="stat-lbl">Banker</div></div>
+        <div class="stat-box"><div class="stat-num" id="st-p">0</div><div class="stat-lbl">Player</div></div>
+        <div class="stat-box" id="st-win-box"><div class="stat-num" id="st-win-streak" style="color:#94a3b8">0</div><div class="stat-lbl">Win Streak</div></div>
+        <div class="stat-box" id="st-loss-box"><div class="stat-num" id="st-loss-streak" style="color:#94a3b8">0</div><div class="stat-lbl">Loss Streak</div></div>
+      </div>
+
+      <!-- Peak streaks & win/loss % summary -->
+      <div class="sess-sum-title">📈 Session Summary</div>
+      <div class="sess-sum-row">
+        <div class="sess-sum-box"><div class="sess-sum-num txt-green" id="st-peak-win">0</div><div class="sess-sum-lbl">Peak Win</div></div>
+        <div class="sess-sum-box"><div class="sess-sum-num txt-red" id="st-peak-loss">0</div><div class="sess-sum-lbl">Peak Loss</div></div>
+        <div class="sess-sum-box sess-clickable" id="st-win-pct-box" onclick="toggleWinLossDisplay()" title="Click to toggle between % and count"><div class="sess-sum-num txt-green" id="st-win-pct">—</div><div class="sess-sum-lbl" id="st-win-pct-lbl">Win %</div></div>
+        <div class="sess-sum-box sess-clickable" id="st-loss-pct-box" onclick="toggleWinLossDisplay()" title="Click to toggle between % and count"><div class="sess-sum-num txt-red" id="st-loss-pct">—</div><div class="sess-sum-lbl" id="st-loss-pct-lbl">Loss %</div></div>
+      </div>
+
+      <div class="history-dots" id="historyDots"></div>
+    </div>
+
+    <!-- RIGHT SIDE TOP: Recommendation -->
+    <div class="card">
+      <div class="card-title"><span class="ctdot" style="background:#ef4444"></span>Recommendation</div>
+      <div id="recMain" class="rec-main" style="color:var(--text3)">START</div>
+      <div class="badges" id="recBadges"></div>
+      <div id="recSub" class="rec-sub">Enter results to begin</div>
+      <div id="betRow" class="bet-row" style="display:none"></div>
+      <div class="conf-wrap"><div class="conf-bar" id="confBar" style="width:0%;background:#334155"></div></div>
+      <div class="conf-lbl" id="confLbl">Confidence: —</div>
+
+      <!-- Session Timer (v5.7) -->
+      <div class="tmr-wrap">
+        <div class="tmr-head">
+          <span class="tmr-label">⏱ Session Timer</span>
+          <span class="tmr-status idle" id="tmr-status">Idle</span>
+        </div>
+        <div class="tmr-display idle" id="tmr-display">00:00</div>
+        <div class="tmr-controls">
+          <button class="tmr-btn tmr-btn-start" id="tmr-btn-start" onclick="tmrStartPause()">▶ Start</button>
+          <button class="tmr-btn tmr-btn-pause" id="tmr-btn-pause" onclick="tmrStartPause()" style="display:none">⏸ Pause</button>
+          <button class="tmr-btn tmr-btn-reset" id="tmr-btn-reset" onclick="tmrReset()" disabled>⟳ Reset Timer</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FULL WIDTH BOTTOM: Road Signal Summary -->
+    <div class="card" style="grid-column:span 4">
+      <div class="card-title"><span class="ctdot" style="background:#f59e0b"></span>Road Signal Summary</div>
+      <div class="rs-grid">
+        <div class="fbox" id="rs-eye-box"><div class="fbox-name">Big Eye Boy</div><div class="fbox-val" id="rs-eye" style="color:var(--text3)">—</div></div>
+        <div class="fbox" id="rs-small-box"><div class="fbox-name">Small Road</div><div class="fbox-val" id="rs-small" style="color:var(--text3)">—</div></div>
+        <div class="fbox" id="rs-cock-box"><div class="fbox-name">Cockroach</div><div class="fbox-val" id="rs-cock" style="color:var(--text3)">—</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════
+// PERFORMANCE: RAF-based render deduplication
+// Prevents button-mashing from stacking synchronous renders
+// ════════════════════════════════════════════════════
+let _renderPending = false;
+let _ogPending = false;
+let _ogLastWin = null;
+
+function scheduleRender(){
+  if(_renderPending) return;
+  _renderPending = true;
+  requestAnimationFrame(()=>{ _renderPending = false; render(); });
+}
+function scheduleOgRender(lastWin){
+  _ogLastWin = lastWin;
+  if(_ogPending) return;
+  _ogPending = true;
+  requestAnimationFrame(()=>{ _ogPending = false; ogUpdateUI(_ogLastWin); });
+}
+
+
+// ════════════════════════════════════════════════════
+// SESSION TIMER (v5.7)
+// Manual control: Start / Pause / Reset.
+// Tied to RESET SESSION — resetGame() calls tmrReset().
+// Uses wall-clock delta (Date.now()) so tab-throttling
+// doesn't cause drift. UI refreshes on 1-second cadence.
+// ════════════════════════════════════════════════════
+let tmr = {
+  running: false,         // true = counting, false = paused or idle
+  started: false,         // true once Start has been pressed at least once
+  elapsedMs: 0,           // total accumulated ms across previous runs
+  lastStartAt: 0,         // Date.now() when the current running period began
+  intervalId: null        // setInterval handle for UI tick
+};
+
+function tmrCurrentMs(){
+  return tmr.running ? tmr.elapsedMs + (Date.now() - tmr.lastStartAt) : tmr.elapsedMs;
+}
+
+function tmrFormat(ms){
+  let totalSec = Math.floor(ms / 1000);
+  let m = Math.floor(totalSec / 60);
+  let s = totalSec % 60;
+  // Show HH:MM:SS once we cross an hour, else MM:SS
+  if(m >= 60){
+    let h = Math.floor(m / 60);
+    m = m % 60;
+    return String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+  }
+  return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+}
+
+function tmrStartPause(){
+  if(tmr.running){
+    // → Pause: bank elapsed, stop the interval
+    tmr.elapsedMs += Date.now() - tmr.lastStartAt;
+    tmr.running = false;
+    if(tmr.intervalId){ clearInterval(tmr.intervalId); tmr.intervalId = null; }
+  } else {
+    // → Start/Resume: mark start time, begin 1 s interval
+    tmr.running = true;
+    tmr.started = true;
+    tmr.lastStartAt = Date.now();
+    tmr.intervalId = setInterval(tmrTickUI, 1000);
+  }
+  tmrUpdateUI();
+}
+
+function tmrReset(){
+  if(tmr.intervalId){ clearInterval(tmr.intervalId); tmr.intervalId = null; }
+  tmr.running = false;
+  tmr.started = false;
+  tmr.elapsedMs = 0;
+  tmr.lastStartAt = 0;
+  tmrUpdateUI();
+}
+
+function tmrTickUI(){
+  // Called once per second while running — just updates the display
+  let d = document.getElementById('tmr-display');
+  if(d) d.textContent = tmrFormat(tmrCurrentMs());
+}
+
+function tmrUpdateUI(){
+  let disp   = document.getElementById('tmr-display');
+  let status = document.getElementById('tmr-status');
+  let btnS   = document.getElementById('tmr-btn-start');
+  let btnP   = document.getElementById('tmr-btn-pause');
+  let btnR   = document.getElementById('tmr-btn-reset');
+  if(!disp || !status || !btnS || !btnP || !btnR) return;
+
+  disp.textContent = tmrFormat(tmrCurrentMs());
+
+  if(tmr.running){
+    disp.className = 'tmr-display';
+    status.className = 'tmr-status running';
+    status.textContent = 'Running';
+    btnS.style.display = 'none';
+    btnP.style.display = '';
+    btnR.disabled = false;
+  } else if(tmr.started){
+    // Paused — has time on it, can resume or reset
+    disp.className = 'tmr-display paused';
+    status.className = 'tmr-status paused';
+    status.textContent = 'Paused';
+    btnS.style.display = '';
+    btnP.style.display = 'none';
+    btnS.textContent = '▶ Resume';
+    btnR.disabled = false;
+  } else {
+    // Idle — fresh, never started (or reset)
+    disp.className = 'tmr-display idle';
+    status.className = 'tmr-status idle';
+    status.textContent = 'Idle';
+    btnS.style.display = '';
+    btnP.style.display = 'none';
+    btnS.textContent = '▶ Start';
+    btnR.disabled = true;
+  }
+}
+
+
+// ════════════════════════════════════════════════════
+// OSCAR GRIND ENGINE
+// ════════════════════════════════════════════════════
+let og = {
+  active: false,
+  base: 20,
+  bet: 20,
+  sessionPnL: 0,
+  cycleTarget: 0,
+  wins: 0,
+  losses: 0,
+  totalBets: 0,
+  consecutiveLosses: 0,
+  results: [],
+  snaps: [],   // lightweight undo stack (no deep clone)
+  stopped: false
+};
+
+function ogGetBase(){ return parseInt(document.getElementById('og-base').value)||20; }
+function ogGetLossStop(){ return parseInt(document.getElementById('og-loss-stop').value)||6; }
+function ogPeso(n){ return (n>=0?'₱':'-₱')+Math.abs(n).toLocaleString(); }
+
+// Only snapshot primitive values — no JSON.parse/stringify of full object
+function ogSnap(){
+  return {
+    active:og.active, base:og.base, bet:og.bet,
+    sessionPnL:og.sessionPnL, cycleTarget:og.cycleTarget,
+    wins:og.wins, losses:og.losses, totalBets:og.totalBets,
+    consecutiveLosses:og.consecutiveLosses, stopped:og.stopped,
+    rLen:og.results.length
+  };
+}
+
+function ogStart(){
+  og.base = ogGetBase();
+  og.active = true;
+  og.stopped = false;
+  og.bet = og.base;
+  og.sessionPnL = 0;
+  og.cycleTarget = og.base;
+  og.wins = 0;
+  og.losses = 0;
+  og.totalBets = 0;
+  og.consecutiveLosses = 0;
+  og.results = [];
+  og.snaps = [];
+  scheduleOgRender(null);
+}
+
+function ogResult(win){
+  if(!og.active || og.stopped) return;
+  og.snaps.push(ogSnap());
+
+  const bet = og.bet;
+  const pl = win ? bet : -bet;
+  og.sessionPnL += pl;
+  og.totalBets++;
+
+  if(win){
+    og.wins++;
+    og.consecutiveLosses = 0;
+    if(og.sessionPnL >= og.cycleTarget){
+      og.cycleTarget += og.base;
+      og.bet = og.base;
+    } else {
+      og.bet = Math.min(og.bet + og.base, og.cycleTarget - (og.sessionPnL - og.bet));
+      if(og.bet < og.base) og.bet = og.base;
+    }
+  } else {
+    og.losses++;
+    og.consecutiveLosses++;
+    og.bet = og.base;
+  }
+
+  og.results.push({bet, win, pl});
+  scheduleOgRender(win);
+}
+
+function ogUndo(){
+  if(!og.snaps.length) return;
+  const s = og.snaps.pop();
+  og.active = s.active; og.base = s.base; og.bet = s.bet;
+  og.sessionPnL = s.sessionPnL; og.cycleTarget = s.cycleTarget;
+  og.wins = s.wins; og.losses = s.losses; og.totalBets = s.totalBets;
+  og.consecutiveLosses = s.consecutiveLosses; og.stopped = s.stopped;
+  og.results.length = s.rLen; // truncate array without reallocating
+  scheduleOgRender(null);
+}
+
+function ogReset(){
+  og.active = false;
+  og.stopped = false;
+  og.sessionPnL = 0;
+  og.wins = 0;
+  og.losses = 0;
+  og.totalBets = 0;
+  og.consecutiveLosses = 0;
+  og.results = [];
+  og.snaps = [];
+  scheduleOgRender(null);
+}
+
+function ogUpdateUI(lastWin){
+  const lossStop = ogGetLossStop();
+  const statusEl = document.getElementById('og-status');
+  const alertEl = document.getElementById('og-alert');
+  const curBetEl = document.getElementById('og-cur-bet');
+  const nextBetEl = document.getElementById('og-next-bet');
+  const nextBox = document.getElementById('og-next-box');
+  const pnlEl = document.getElementById('og-pnl');
+  const targetEl = document.getElementById('og-target');
+  const winsEl = document.getElementById('og-wins');
+  const lossesEl = document.getElementById('og-losses');
+  const streakEl = document.getElementById('og-streak-disp');
+  const dotsEl = document.getElementById('og-dots');
+
+  if(!og.active){
+    statusEl.textContent = 'IDLE';
+    statusEl.className = 'og-status idle';
+    curBetEl.textContent = '—';
+    nextBetEl.textContent = '—';
+    pnlEl.textContent = '₱0';
+    targetEl.textContent = '₱0';
+    winsEl.textContent = '0';
+    lossesEl.textContent = '0';
+    streakEl.textContent = '—';
+    streakEl.style.color = '#94a3b8';
+    dotsEl.innerHTML = '';
+    alertEl.style.display = 'none';
+    nextBox.className = 'og-bet-box';
+    return;
+  }
+
+  // Check consecutive loss stop
+  if(og.consecutiveLosses >= lossStop && !og.stopped){
+    og.stopped = true;
+    alertEl.style.display = 'block';
+    alertEl.className = 'og-alert loss';
+    alertEl.textContent = `🛑 ${lossStop} consecutive losses! Stop & reset.`;
+    statusEl.textContent = 'STOPPED';
+    statusEl.className = 'og-status stopped';
+  } else if(!og.stopped){
+    alertEl.style.display = 'none';
+    statusEl.textContent = 'ACTIVE';
+    statusEl.className = 'og-status active';
+  }
+
+  curBetEl.textContent = og.stopped ? '—' : '₱'+og.bet;
+
+  if(!og.stopped){
+    let nextWin = Math.min(og.bet + og.base, og.cycleTarget);
+    if(nextWin < og.base) nextWin = og.base;
+    nextBetEl.textContent = lastWin === false ? '₱'+og.base : '₱'+nextWin;
+    nextBox.className = 'og-bet-box '+(lastWin === false ? 'nxt-loss' : 'nxt-win');
+  } else {
+    nextBetEl.textContent = '—';
+    nextBox.className = 'og-bet-box';
+  }
+
+  pnlEl.textContent = ogPeso(og.sessionPnL);
+  pnlEl.style.color = og.sessionPnL > 0 ? '#4ade80' : og.sessionPnL < 0 ? '#f87171' : '#94a3b8';
+
+  targetEl.textContent = '₱'+og.cycleTarget;
+  winsEl.textContent = og.wins;
+  lossesEl.textContent = og.losses;
+
+  if(og.results.length > 0){
+    const last = og.results[og.results.length-1];
+    let streak = 0, type = last.win;
+    for(let i = og.results.length-1; i>=0; i--){
+      if(og.results[i].win === type) streak++;
+      else break;
+    }
+    streakEl.textContent = streak + (type ? 'W' : 'L');
+    streakEl.style.color = type ? '#4ade80' : '#f87171';
+  } else {
+    streakEl.textContent = '—';
+    streakEl.style.color = '#94a3b8';
+  }
+
+  // Build dots via DocumentFragment — avoids repeated reflows
+  const frag = document.createDocumentFragment();
+  og.results.slice(-12).forEach(r=>{
+    const d = document.createElement('div');
+    d.className = 'og-dot '+(r.win?'w':'l');
+    frag.appendChild(d);
+  });
+  dotsEl.innerHTML = '';
+  dotsEl.appendChild(frag);
+
+  if(!og.stopped && og.sessionPnL > 0 && og.sessionPnL >= og.cycleTarget * 3 && og.totalBets >= 5){
+    alertEl.style.display = 'block';
+    alertEl.className = 'og-alert win';
+    alertEl.textContent = `🏆 Great run! Up ${ogPeso(og.sessionPnL)}. Consider banking profits.`;
+  }
+}
+
+// ════════════════════════════════════════════════════
+// BETTING SYSTEM TABS
+// ════════════════════════════════════════════════════
+function btSwitch(which){
+  ['og','lb','fib','mart'].forEach(k=>{
+    const tab = document.querySelector('.bt-tab[data-bt="'+k+'"]');
+    const panel = document.getElementById('bt-panel-'+k);
+    if(tab) tab.classList.toggle('active', k===which);
+    if(panel) panel.classList.toggle('active', k===which);
+  });
+}
+
+// ════════════════════════════════════════════════════
+// LEGEND MODAL
+// ════════════════════════════════════════════════════
+function openLegend(){ document.getElementById('legendModal').classList.add('show'); }
+function closeLegend(){ document.getElementById('legendModal').classList.remove('show'); }
+function openSignalsModal(){ document.getElementById('signalsModal').classList.add('show'); }
+function closeSignalsModal(){ document.getElementById('signalsModal').classList.remove('show'); }
+
+// Toggle Session Summary Win/Loss boxes between % and raw count
+window._winLossDisplayMode = 'pct';
+function toggleWinLossDisplay(){
+  window._winLossDisplayMode = (window._winLossDisplayMode === 'pct') ? 'count' : 'pct';
+  scheduleRender();
+}
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape'){ closeLegend(); closeSignalsModal(); }
+});
+
+// ════════════════════════════════════════════════════
+// LABOUCHERE ENGINE
+// Negative progression — each bet = first + last of sequence
+// Win → cross off first & last. Loss → append lost bet to end.
+// Cycle completes when sequence is empty.
+// ════════════════════════════════════════════════════
+let _lbPending = false;
+let _lbLastWin = null;
+let lb = {
+  active: false,
+  unit: 10,                   // peso value per unit
+  originalSeq: [],            // initial sequence (units)
+  seq: [],                    // current working sequence (units)
+  lastBetUnits: 0,            // how many units were in the last bet
+  sessionPnL: 0,
+  cycleGoal: 0,               // sum of original seq × unit (peso)
+  wins: 0,
+  losses: 0,
+  consecutiveLosses: 0,
+  results: [],                // [{bet,win,pl}]
+  snaps: [],
+  stopped: false,
+  stopReason: ''
+};
+
+function lbGetUnit(){ return parseInt(document.getElementById('lb-unit').value)||10; }
+function lbGetMax(){ return parseInt(document.getElementById('lb-max').value)||5000; }
+function lbGetSeqInput(){
+  const raw = document.getElementById('lb-seq-input').value || '1,2,3,2,1';
+  return raw.split(/[,\s]+/).map(x=>parseInt(x)).filter(x=>!isNaN(x) && x>0);
+}
+
+// Compute next bet in units (first + last, or single if only one left)
+function lbNextBetUnits(seq){
+  if(!seq.length) return 0;
+  if(seq.length === 1) return seq[0];
+  return seq[0] + seq[seq.length-1];
+}
+
+function lbSnap(){
+  return {
+    active:lb.active, unit:lb.unit,
+    originalSeq:lb.originalSeq.slice(),
+    seq:lb.seq.slice(),
+    lastBetUnits:lb.lastBetUnits,
+    sessionPnL:lb.sessionPnL, cycleGoal:lb.cycleGoal,
+    wins:lb.wins, losses:lb.losses,
+    consecutiveLosses:lb.consecutiveLosses,
+    stopped:lb.stopped, stopReason:lb.stopReason,
+    rLen:lb.results.length
+  };
+}
+
+function lbStart(){
+  const seq = lbGetSeqInput();
+  if(!seq.length){ alert('Please enter a valid sequence like: 1,2,3,2,1'); return; }
+  lb.unit = lbGetUnit();
+  lb.active = true;
+  lb.stopped = false;
+  lb.stopReason = '';
+  lb.originalSeq = seq.slice();
+  lb.seq = seq.slice();
+  lb.lastBetUnits = lbNextBetUnits(lb.seq);
+  lb.sessionPnL = 0;
+  lb.cycleGoal = seq.reduce((a,b)=>a+b,0) * lb.unit;
+  lb.wins = 0;
+  lb.losses = 0;
+  lb.consecutiveLosses = 0;
+  lb.results = [];
+  lb.snaps = [];
+  scheduleLbRender(null);
+}
+
+function lbResult(win){
+  if(!lb.active || lb.stopped) return;
+  if(!lb.seq.length) return;
+
+  lb.snaps.push(lbSnap());
+
+  const betUnits = lbNextBetUnits(lb.seq);
+  const betAmount = betUnits * lb.unit;
+  const pl = win ? betAmount : -betAmount;
+  lb.sessionPnL += pl;
+  lb.lastBetUnits = betUnits;
+
+  if(win){
+    lb.wins++;
+    lb.consecutiveLosses = 0;
+    // Cross off first and last
+    if(lb.seq.length === 1){
+      lb.seq = [];
+    } else {
+      lb.seq.shift();
+      lb.seq.pop();
+    }
+  } else {
+    lb.losses++;
+    lb.consecutiveLosses++;
+    // Append the lost bet (in units) to the end
+    lb.seq.push(betUnits);
+  }
+
+  lb.results.push({bet:betAmount, win, pl});
+
+  // Check completion
+  if(lb.seq.length === 0){
+    lb.stopped = true;
+    lb.stopReason = 'complete';
+  }
+  // Check table max
+  else {
+    const nextBetAmount = lbNextBetUnits(lb.seq) * lb.unit;
+    if(nextBetAmount > lbGetMax()){
+      lb.stopped = true;
+      lb.stopReason = 'maxbet';
+    }
+  }
+
+  scheduleLbRender(win);
+}
+
+function lbUndo(){
+  if(!lb.snaps.length) return;
+  const s = lb.snaps.pop();
+  lb.active=s.active; lb.unit=s.unit;
+  lb.originalSeq=s.originalSeq.slice();
+  lb.seq=s.seq.slice();
+  lb.lastBetUnits=s.lastBetUnits;
+  lb.sessionPnL=s.sessionPnL; lb.cycleGoal=s.cycleGoal;
+  lb.wins=s.wins; lb.losses=s.losses;
+  lb.consecutiveLosses=s.consecutiveLosses;
+  lb.stopped=s.stopped; lb.stopReason=s.stopReason;
+  lb.results.length = s.rLen;
+  scheduleLbRender(null);
+}
+
+function lbReset(){
+  lb.active = false;
+  lb.stopped = false;
+  lb.stopReason = '';
+  lb.seq = [];
+  lb.originalSeq = [];
+  lb.lastBetUnits = 0;
+  lb.sessionPnL = 0;
+  lb.wins = 0;
+  lb.losses = 0;
+  lb.consecutiveLosses = 0;
+  lb.results = [];
+  lb.snaps = [];
+  scheduleLbRender(null);
+}
+
+function scheduleLbRender(lastWin){
+  _lbLastWin = lastWin;
+  if(_lbPending) return;
+  _lbPending = true;
+  requestAnimationFrame(()=>{ _lbPending=false; lbUpdateUI(_lbLastWin); });
+}
+
+function lbUpdateUI(lastWin){
+  const statusEl = document.getElementById('lb-status');
+  const alertEl = document.getElementById('lb-alert');
+  const curBetEl = document.getElementById('lb-cur-bet');
+  const nextBetEl = document.getElementById('lb-next-bet');
+  const nextBox = document.getElementById('lb-next-box');
+  const pnlEl = document.getElementById('lb-pnl');
+  const goalEl = document.getElementById('lb-goal');
+  const winsEl = document.getElementById('lb-wins');
+  const lossesEl = document.getElementById('lb-losses');
+  const streakEl = document.getElementById('lb-streak-disp');
+  const dotsEl = document.getElementById('lb-dots');
+  const seqEl = document.getElementById('lb-seq-nums');
+
+  if(!lb.active){
+    statusEl.textContent = 'IDLE';
+    statusEl.className = 'og-status idle';
+    curBetEl.textContent = '—';
+    nextBetEl.textContent = '—';
+    pnlEl.textContent = '₱0';
+    goalEl.textContent = '₱0';
+    winsEl.textContent = '0';
+    lossesEl.textContent = '0';
+    streakEl.textContent = '—';
+    streakEl.style.color = '#94a3b8';
+    dotsEl.innerHTML = '';
+    alertEl.style.display = 'none';
+    nextBox.className = 'og-bet-box';
+    seqEl.innerHTML = '<span class="lb-empty">Press Start to begin</span>';
+    return;
+  }
+
+  // Render the working sequence
+  const frag = document.createDocumentFragment();
+  if(lb.seq.length === 0){
+    const em = document.createElement('span');
+    em.className = 'lb-empty';
+    em.textContent = '✅ Sequence complete';
+    em.style.color = '#4ade80';
+    frag.appendChild(em);
+  } else {
+    lb.seq.forEach((n,i)=>{
+      const sp = document.createElement('span');
+      sp.className = 'lb-num';
+      if(lb.seq.length >= 2 && (i===0 || i===lb.seq.length-1)) sp.classList.add('edge');
+      sp.textContent = n;
+      frag.appendChild(sp);
+    });
+  }
+  seqEl.innerHTML = '';
+  seqEl.appendChild(frag);
+
+  if(lb.stopped){
+    if(lb.stopReason === 'complete'){
+      alertEl.style.display = 'block';
+      alertEl.className = 'og-alert win';
+      alertEl.textContent = `🎉 Cycle complete! Profit: ${ogPeso(lb.sessionPnL)}. Reset to start fresh.`;
+      statusEl.textContent = 'DONE';
+      statusEl.className = 'og-status active';
+    } else if(lb.stopReason === 'maxbet'){
+      alertEl.style.display = 'block';
+      alertEl.className = 'og-alert loss';
+      alertEl.textContent = `🛑 Next bet exceeds table max! Stop & reset.`;
+      statusEl.textContent = 'STOPPED';
+      statusEl.className = 'og-status stopped';
+    }
+  } else {
+    alertEl.style.display = 'none';
+    statusEl.textContent = 'ACTIVE';
+    statusEl.className = 'og-status active';
+  }
+
+  const nextUnits = lbNextBetUnits(lb.seq);
+  const nextAmount = nextUnits * lb.unit;
+
+  curBetEl.textContent = lb.stopped ? '—' : (nextAmount>0 ? '₱'+nextAmount : '—');
+
+  if(!lb.stopped && nextAmount > 0){
+    nextBetEl.textContent = '₱'+nextAmount;
+    nextBox.className = 'og-bet-box '+(lastWin === false ? 'nxt-loss' : (lastWin === true ? 'nxt-win' : ''));
+  } else {
+    nextBetEl.textContent = '—';
+    nextBox.className = 'og-bet-box';
+  }
+
+  pnlEl.textContent = ogPeso(lb.sessionPnL);
+  pnlEl.style.color = lb.sessionPnL > 0 ? '#4ade80' : lb.sessionPnL < 0 ? '#f87171' : '#94a3b8';
+
+  goalEl.textContent = '₱'+lb.cycleGoal.toLocaleString();
+  winsEl.textContent = lb.wins;
+  lossesEl.textContent = lb.losses;
+
+  if(lb.results.length > 0){
+    const last = lb.results[lb.results.length-1];
+    let streak = 0, type = last.win;
+    for(let i=lb.results.length-1; i>=0; i--){
+      if(lb.results[i].win === type) streak++;
+      else break;
+    }
+    streakEl.textContent = streak + (type ? 'W' : 'L');
+    streakEl.style.color = type ? '#4ade80' : '#f87171';
+  } else {
+    streakEl.textContent = '—';
+    streakEl.style.color = '#94a3b8';
+  }
+
+  const dfrag = document.createDocumentFragment();
+  lb.results.slice(-12).forEach(r=>{
+    const d = document.createElement('div');
+    d.className = 'og-dot '+(r.win?'w':'l');
+    dfrag.appendChild(d);
+  });
+  dotsEl.innerHTML = '';
+  dotsEl.appendChild(dfrag);
+}
+
+// ════════════════════════════════════════════════════
+// FIBONACCI ENGINE
+// Negative progression — on loss, advance one step. On win, go back two steps.
+// Sequence: 1,1,2,3,5,8,13,21,34,55,89,144,233,377,610,987
+// ════════════════════════════════════════════════════
+const FIB_BASE = [1,1,2,3,5,8,13,21,34,55,89,144,233,377,610,987];
+let _fibPending = false;
+let _fibLastWin = null;
+let fib = {
+  active: false,
+  unit: 20,
+  position: 0,              // index into FIB_BASE
+  peakPosition: 0,
+  sessionPnL: 0,
+  wins: 0,
+  losses: 0,
+  consecutiveLosses: 0,
+  results: [],
+  snaps: [],
+  stopped: false,
+  stopReason: ''
+};
+
+function fibGetUnit(){ return parseInt(document.getElementById('fib-unit').value)||20; }
+function fibGetMaxPos(){
+  const v = parseInt(document.getElementById('fib-max-pos').value)||10;
+  return Math.min(v, FIB_BASE.length-1);
+}
+
+function fibSnap(){
+  return {
+    active:fib.active, unit:fib.unit,
+    position:fib.position, peakPosition:fib.peakPosition,
+    sessionPnL:fib.sessionPnL,
+    wins:fib.wins, losses:fib.losses,
+    consecutiveLosses:fib.consecutiveLosses,
+    stopped:fib.stopped, stopReason:fib.stopReason,
+    rLen:fib.results.length
+  };
+}
+
+function fibStart(){
+  fib.unit = fibGetUnit();
+  fib.active = true;
+  fib.stopped = false;
+  fib.stopReason = '';
+  fib.position = 0;
+  fib.peakPosition = 0;
+  fib.sessionPnL = 0;
+  fib.wins = 0;
+  fib.losses = 0;
+  fib.consecutiveLosses = 0;
+  fib.results = [];
+  fib.snaps = [];
+  scheduleFibRender(null);
+}
+
+function fibResult(win){
+  if(!fib.active || fib.stopped) return;
+
+  fib.snaps.push(fibSnap());
+
+  const betUnits = FIB_BASE[fib.position];
+  const betAmount = betUnits * fib.unit;
+  const pl = win ? betAmount : -betAmount;
+  fib.sessionPnL += pl;
+
+  if(win){
+    fib.wins++;
+    fib.consecutiveLosses = 0;
+    // Step back 2 positions
+    fib.position = Math.max(0, fib.position - 2);
+  } else {
+    fib.losses++;
+    fib.consecutiveLosses++;
+    // Step forward 1 position
+    fib.position = Math.min(FIB_BASE.length-1, fib.position + 1);
+  }
+
+  if(fib.position > fib.peakPosition) fib.peakPosition = fib.position;
+
+  fib.results.push({bet:betAmount, win, pl});
+
+  // Check max position cap
+  if(fib.position >= fibGetMaxPos()){
+    fib.stopped = true;
+    fib.stopReason = 'maxpos';
+  }
+
+  scheduleFibRender(win);
+}
+
+function fibUndo(){
+  if(!fib.snaps.length) return;
+  const s = fib.snaps.pop();
+  fib.active=s.active; fib.unit=s.unit;
+  fib.position=s.position; fib.peakPosition=s.peakPosition;
+  fib.sessionPnL=s.sessionPnL;
+  fib.wins=s.wins; fib.losses=s.losses;
+  fib.consecutiveLosses=s.consecutiveLosses;
+  fib.stopped=s.stopped; fib.stopReason=s.stopReason;
+  fib.results.length = s.rLen;
+  scheduleFibRender(null);
+}
+
+function fibReset(){
+  fib.active = false;
+  fib.stopped = false;
+  fib.stopReason = '';
+  fib.position = 0;
+  fib.peakPosition = 0;
+  fib.sessionPnL = 0;
+  fib.wins = 0;
+  fib.losses = 0;
+  fib.consecutiveLosses = 0;
+  fib.results = [];
+  fib.snaps = [];
+  scheduleFibRender(null);
+}
+
+function scheduleFibRender(lastWin){
+  _fibLastWin = lastWin;
+  if(_fibPending) return;
+  _fibPending = true;
+  requestAnimationFrame(()=>{ _fibPending=false; fibUpdateUI(_fibLastWin); });
+}
+
+function fibUpdateUI(lastWin){
+  const statusEl = document.getElementById('fib-status');
+  const alertEl = document.getElementById('fib-alert');
+  const curBetEl = document.getElementById('fib-cur-bet');
+  const nextBetEl = document.getElementById('fib-next-bet');
+  const nextBox = document.getElementById('fib-next-box');
+  const pnlEl = document.getElementById('fib-pnl');
+  const peakEl = document.getElementById('fib-peak');
+  const winsEl = document.getElementById('fib-wins');
+  const lossesEl = document.getElementById('fib-losses');
+  const streakEl = document.getElementById('fib-streak-disp');
+  const dotsEl = document.getElementById('fib-dots');
+  const seqEl = document.getElementById('fib-seq-nums');
+  const posEl = document.getElementById('fib-pos');
+
+  // Always render the sequence (reference)
+  const maxPos = fibGetMaxPos();
+  const sfrag = document.createDocumentFragment();
+  for(let i=0; i<=maxPos; i++){
+    const sp = document.createElement('span');
+    sp.className = 'lb-num';
+    if(i === fib.position && fib.active) sp.classList.add('edge');
+    sp.textContent = FIB_BASE[i];
+    sfrag.appendChild(sp);
+  }
+  seqEl.innerHTML = '';
+  seqEl.appendChild(sfrag);
+
+  if(!fib.active){
+    statusEl.textContent = 'IDLE';
+    statusEl.className = 'og-status idle';
+    curBetEl.textContent = '—';
+    nextBetEl.textContent = '—';
+    pnlEl.textContent = '₱0';
+    peakEl.textContent = '0';
+    winsEl.textContent = '0';
+    lossesEl.textContent = '0';
+    streakEl.textContent = '—';
+    streakEl.style.color = '#94a3b8';
+    dotsEl.innerHTML = '';
+    alertEl.style.display = 'none';
+    nextBox.className = 'og-bet-box';
+    posEl.textContent = '—';
+    return;
+  }
+
+  posEl.textContent = 'Step '+(fib.position+1)+' of '+(maxPos+1);
+
+  if(fib.stopped && fib.stopReason === 'maxpos'){
+    alertEl.style.display = 'block';
+    alertEl.className = 'og-alert loss';
+    alertEl.textContent = `🛑 Hit max Fibonacci position! Stop & reset.`;
+    statusEl.textContent = 'STOPPED';
+    statusEl.className = 'og-status stopped';
+  } else {
+    alertEl.style.display = 'none';
+    statusEl.textContent = 'ACTIVE';
+    statusEl.className = 'og-status active';
+  }
+
+  const curUnits = FIB_BASE[fib.position];
+  const curAmount = curUnits * fib.unit;
+  curBetEl.textContent = fib.stopped ? '—' : '₱'+curAmount;
+
+  if(!fib.stopped){
+    nextBetEl.textContent = '₱'+curAmount;
+    nextBox.className = 'og-bet-box '+(lastWin === false ? 'nxt-loss' : (lastWin === true ? 'nxt-win' : ''));
+  } else {
+    nextBetEl.textContent = '—';
+    nextBox.className = 'og-bet-box';
+  }
+
+  pnlEl.textContent = ogPeso(fib.sessionPnL);
+  pnlEl.style.color = fib.sessionPnL > 0 ? '#4ade80' : fib.sessionPnL < 0 ? '#f87171' : '#94a3b8';
+
+  peakEl.textContent = fib.peakPosition + 1;
+  winsEl.textContent = fib.wins;
+  lossesEl.textContent = fib.losses;
+
+  if(fib.results.length > 0){
+    const last = fib.results[fib.results.length-1];
+    let streak = 0, type = last.win;
+    for(let i=fib.results.length-1; i>=0; i--){
+      if(fib.results[i].win === type) streak++;
+      else break;
+    }
+    streakEl.textContent = streak + (type ? 'W' : 'L');
+    streakEl.style.color = type ? '#4ade80' : '#f87171';
+  } else {
+    streakEl.textContent = '—';
+    streakEl.style.color = '#94a3b8';
+  }
+
+  const dfrag = document.createDocumentFragment();
+  fib.results.slice(-12).forEach(r=>{
+    const d = document.createElement('div');
+    d.className = 'og-dot '+(r.win?'w':'l');
+    dfrag.appendChild(d);
+  });
+  dotsEl.innerHTML = '';
+  dotsEl.appendChild(dfrag);
+}
+
+// ════════════════════════════════════════════════════
+// MARTINGALE ENGINE (Original + Reverse/Paroli)
+// Original: double bet on LOSS, reset to base on WIN
+// Reverse:  double bet on WIN,  reset to base on LOSS (or on N consecutive wins)
+// ════════════════════════════════════════════════════
+let mart = {
+  active: false,
+  mode: 'original',     // 'original' | 'reverse'
+  base: 20,
+  cap: 640,
+  resetWins: 3,        // for reverse mode: reset after N consecutive wins
+  bet: 20,
+  step: 0,             // how many doublings deep we are (0 = at base)
+  sessionPnL: 0,
+  wins: 0,
+  losses: 0,
+  stopped: false,
+  stopReason: null,     // 'cap' when next bet would exceed cap
+  results: [],          // {win:bool, betAmount, step, pnlDelta}
+  history: []           // snapshots for undo
+};
+
+function martGetBase(){ return parseInt(document.getElementById('mart-base').value)||20; }
+function martGetCap(){ return parseInt(document.getElementById('mart-cap').value)||640; }
+function martGetResetWins(){ return parseInt(document.getElementById('mart-resetwins').value)||3; }
+function martGetMode(){ return document.getElementById('mart-mode').value || 'original'; }
+
+function martOnModeChange(){
+  mart.mode = martGetMode();
+  // Show/hide the "Reset After N Wins" field based on mode
+  const f = document.getElementById('mart-resetwins-field');
+  if(f) f.style.display = (mart.mode === 'reverse') ? '' : 'none';
+  scheduleMartRender(null);
+}
+
+function martSnap(){
+  return {
+    active: mart.active, mode: mart.mode, base: mart.base, cap: mart.cap,
+    resetWins: mart.resetWins, bet: mart.bet, step: mart.step,
+    sessionPnL: mart.sessionPnL, wins: mart.wins, losses: mart.losses,
+    stopped: mart.stopped, stopReason: mart.stopReason,
+    results: [...mart.results]
+  };
+}
+
+function martStart(){
+  mart.mode = martGetMode();
+  mart.base = martGetBase();
+  mart.cap = martGetCap();
+  mart.resetWins = martGetResetWins();
+  mart.bet = mart.base;
+  mart.step = 0;
+  mart.sessionPnL = 0;
+  mart.wins = 0;
+  mart.losses = 0;
+  mart.stopped = false;
+  mart.stopReason = null;
+  mart.results = [];
+  mart.history = [];
+  mart.active = true;
+  martOnModeChange();  // ensures resetwins field visibility is correct
+  scheduleMartRender(null);
+}
+
+function martResult(win){
+  if(!mart.active || mart.stopped) return;
+  mart.history.push(martSnap());
+  const betAmount = mart.bet;
+  let pnlDelta;
+  if(win){
+    // Flat 1:1 payout (matches Oscar/Labouchere/Fib convention in this app)
+    pnlDelta = betAmount;
+    mart.sessionPnL += pnlDelta;
+    mart.wins++;
+  } else {
+    pnlDelta = -betAmount;
+    mart.sessionPnL += pnlDelta;
+    mart.losses++;
+  }
+  mart.results.push({ win, betAmount, step: mart.step, pnlDelta });
+
+  // Determine next bet based on mode
+  if(mart.mode === 'original'){
+    // Double on LOSS, reset on WIN
+    if(win){
+      mart.bet = mart.base;
+      mart.step = 0;
+    } else {
+      const next = mart.bet * 2;
+      if(next > mart.cap){
+        mart.stopped = true;
+        mart.stopReason = 'cap';
+      } else {
+        mart.bet = next;
+        mart.step++;
+      }
+    }
+  } else {
+    // REVERSE / Paroli: double on WIN (up to N wins), reset on LOSS or after N wins
+    if(win){
+      // Count current consecutive-win streak
+      let run = 0;
+      for(let i = mart.results.length-1; i >= 0; i--){
+        if(mart.results[i].win) run++; else break;
+      }
+      if(run >= mart.resetWins){
+        // Lock in profit — reset to base
+        mart.bet = mart.base;
+        mart.step = 0;
+      } else {
+        const next = mart.bet * 2;
+        if(next > mart.cap){
+          // Would exceed cap — just reset (locks in current profit)
+          mart.bet = mart.base;
+          mart.step = 0;
+        } else {
+          mart.bet = next;
+          mart.step++;
+        }
+      }
+    } else {
+      // LOSS — reset to base
+      mart.bet = mart.base;
+      mart.step = 0;
+    }
+  }
+  scheduleMartRender(win);
+}
+
+function martUndo(){
+  if(!mart.history.length) return;
+  const s = mart.history.pop();
+  mart.active = s.active; mart.mode = s.mode; mart.base = s.base; mart.cap = s.cap;
+  mart.resetWins = s.resetWins; mart.bet = s.bet; mart.step = s.step;
+  mart.sessionPnL = s.sessionPnL; mart.wins = s.wins; mart.losses = s.losses;
+  mart.stopped = s.stopped; mart.stopReason = s.stopReason;
+  mart.results = [...s.results];
+  scheduleMartRender(null);
+}
+
+function martReset(){
+  mart.active = false;
+  mart.bet = martGetBase();
+  mart.step = 0;
+  mart.sessionPnL = 0;
+  mart.wins = 0;
+  mart.losses = 0;
+  mart.stopped = false;
+  mart.stopReason = null;
+  mart.results = [];
+  mart.history = [];
+  scheduleMartRender(null);
+}
+
+// RAF-based render dedupe (matches og/lb/fib pattern)
+let _martPending = false;
+let _martLastWin = null;
+function scheduleMartRender(lastWin){
+  _martLastWin = lastWin;
+  if(_martPending) return;
+  _martPending = true;
+  requestAnimationFrame(()=>{ _martPending = false; martUpdateUI(_martLastWin); });
+}
+
+function martUpdateUI(lastWin){
+  const statusEl = document.getElementById('mart-status');
+  const alertEl = document.getElementById('mart-alert');
+  const curBetEl = document.getElementById('mart-cur-bet');
+  const nextBetEl = document.getElementById('mart-next-bet');
+  const nextBox = document.getElementById('mart-next-box');
+  const pnlEl = document.getElementById('mart-pnl');
+  const stepEl = document.getElementById('mart-step');
+  const winsEl = document.getElementById('mart-wins');
+  const lossesEl = document.getElementById('mart-losses');
+  const streakEl = document.getElementById('mart-streak-disp');
+  const dotsEl = document.getElementById('mart-dots');
+  const modeEl = document.getElementById('mart-mode');
+  const resetField = document.getElementById('mart-resetwins-field');
+
+  // Sync dropdown visibility on every render
+  if(modeEl && resetField){
+    resetField.style.display = (modeEl.value === 'reverse') ? '' : 'none';
+  }
+
+  if(!mart.active){
+    if(statusEl){ statusEl.textContent = 'IDLE'; statusEl.className = 'og-status idle'; }
+    if(curBetEl) curBetEl.textContent = '—';
+    if(nextBetEl) nextBetEl.textContent = '—';
+    if(pnlEl) pnlEl.textContent = '₱0';
+    if(stepEl){ stepEl.textContent = 'x1'; stepEl.style.color = 'var(--gold)'; }
+    if(winsEl) winsEl.textContent = '0';
+    if(lossesEl) lossesEl.textContent = '0';
+    if(streakEl){ streakEl.textContent = '—'; streakEl.style.color = '#94a3b8'; }
+    if(dotsEl) dotsEl.innerHTML = '';
+    if(alertEl) alertEl.style.display = 'none';
+    if(nextBox) nextBox.className = 'og-bet-box';
+    return;
+  }
+
+  // Status + alert
+  if(mart.stopped && mart.stopReason === 'cap'){
+    if(alertEl){
+      alertEl.style.display = 'block';
+      alertEl.className = 'og-alert loss';
+      alertEl.textContent = '🛑 Next bet would exceed cap (₱'+mart.cap+'). Stop & reset.';
+    }
+    if(statusEl){ statusEl.textContent = 'STOPPED'; statusEl.className = 'og-status stopped'; }
+  } else {
+    if(alertEl) alertEl.style.display = 'none';
+    if(statusEl){ statusEl.textContent = 'ACTIVE · '+(mart.mode==='reverse'?'REV':'ORG'); statusEl.className = 'og-status active'; }
+  }
+
+  // Current + next bet
+  if(curBetEl) curBetEl.textContent = mart.stopped ? '—' : '₱'+mart.bet;
+  if(!mart.stopped && nextBetEl){
+    nextBetEl.textContent = '₱'+mart.bet;
+    if(nextBox) nextBox.className = 'og-bet-box '+(lastWin === false ? 'nxt-loss' : (lastWin === true ? 'nxt-win' : ''));
+  } else {
+    if(nextBetEl) nextBetEl.textContent = '—';
+    if(nextBox) nextBox.className = 'og-bet-box';
+  }
+
+  // P&L + step multiplier
+  if(pnlEl){
+    pnlEl.textContent = ogPeso(mart.sessionPnL);
+    pnlEl.style.color = mart.sessionPnL > 0 ? '#4ade80' : mart.sessionPnL < 0 ? '#f87171' : '#94a3b8';
+  }
+  if(stepEl){
+    const mult = Math.pow(2, mart.step);
+    stepEl.textContent = 'x'+mult+' (step '+mart.step+')';
+    stepEl.style.color = mart.step === 0 ? 'var(--gold)' : mart.step >= 4 ? '#f87171' : '#fde68a';
+  }
+
+  if(winsEl) winsEl.textContent = mart.wins;
+  if(lossesEl) lossesEl.textContent = mart.losses;
+
+  // Streak
+  if(streakEl){
+    if(mart.results.length > 0){
+      const last = mart.results[mart.results.length-1];
+      let streak = 0, type = last.win;
+      for(let i=mart.results.length-1; i>=0; i--){
+        if(mart.results[i].win === type) streak++;
+        else break;
+      }
+      streakEl.textContent = streak + (type ? 'W' : 'L');
+      streakEl.style.color = type ? '#4ade80' : '#f87171';
+    } else {
+      streakEl.textContent = '—';
+      streakEl.style.color = '#94a3b8';
+    }
+  }
+
+  // Last 12 results dots
+  if(dotsEl){
+    const dfrag = document.createDocumentFragment();
+    mart.results.slice(-12).forEach(r=>{
+      const d = document.createElement('div');
+      d.className = 'og-dot '+(r.win?'w':'l');
+      dfrag.appendChild(d);
+    });
+    dotsEl.innerHTML = '';
+    dotsEl.appendChild(dfrag);
+  }
+}
+
+// ════════════════════════════════
+// BACCARAT SYSTEM (ORIGINAL — UNCHANGED)
+// ════════════════════════════════
+let grid={},lastPlaced=null,history=[],results=[],signalLog=[];
+let sessionPnL=0,sessionBets=0,sessionWins=0;
+// Peak/current streak tracking (persists across signalLog's 30-entry cap)
+let curWinStreak=0, curLossStreak=0, peakWinStreak=0, peakLossStreak=0;
+// Full uncapped bet outcome log for streak frequency analysis (v5.6)
+// Each entry is boolean: true = bet won, false = bet lost. Ties and skips are NOT logged.
+let betLog=[];
+// Placement log — tracks order of Big Road cells for correct derived-road computation
+let placementLog=[];
+const BR_COLS=60,BR_ROWS=6,DR_ROWS=6,DR_COLS=40;
+function clone(x){return JSON.parse(JSON.stringify(x));}
+function getBaseBet(){return parseInt(document.getElementById('baseBet').value)||50;}
+
+function getNextFreeCol(g){
+  // Find first column where BOTH row 0 is empty AND the column isn't part
+  // of an active dragon tail (row 5 from a previous streak).
+  // Scan: start at col 0, walk right until we find a col with no cells at all.
+  let c=0;
+  while(g[c+'_0'] || g[c+'_5']) c++;
+  return c;
+}
+function placeBigRoad(r){
+  if(!lastPlaced){grid['0_0']={result:r};lastPlaced={col:0,row:0,result:r};placementLog.push({col:0,row:0});return;}
+  let{col,row,result}=lastPlaced;
+  if(result===r){
+    // Same-side continuation
+    if(row<5&&!grid[col+'_'+(row+1)]){grid[col+'_'+(row+1)]={result:r};lastPlaced={col,row:row+1,result:r};placementLog.push({col,row:row+1});return;}
+    // Need to wrap right at row 5 (dragon tail)
+    let nc=col+1;
+    if(!grid[nc+'_'+row]){grid[nc+'_'+row]={result:r};lastPlaced={col:nc,row,result:r};placementLog.push({col:nc,row});}
+    else{grid[col+'_'+(row+1)]={result:r};lastPlaced={col,row:row+1,result:r};placementLog.push({col,row:row+1});}
+  } else {
+    // Different-side: start a new column. Must skip past any dragon-tail cells.
+    let nc=getNextFreeCol(grid);grid[nc+'_0']={result:r};lastPlaced={col:nc,row:0,result:r};placementLog.push({col:nc,row:0});
+  }
+}
+function getCols(g){
+  let cols=[];
+  Object.keys(g).forEach(k=>{
+    let[x,y]=k.split('_').map(Number);
+    if(!cols[x])cols[x]=[];cols[x][y]=g[k];
+  });
+  return cols;
+}
+function colDepth(col){
+  if(!col) return 0;
+  let maxRow=-1;
+  for(let i=0;i<col.length;i++) if(col[i]!==undefined) maxRow=i;
+  return maxRow+1;
+}
+function colEntries(col){
+  if(!col) return [];
+  let e=[];
+  for(let i=0;i<col.length;i++) if(col[i]!==undefined) e.push({result:col[i].result,row:i});
+  return e;
+}
+
+function simulate(next){
+  // Simulate placing 'next' on the big road, then return the single
+  // Cockroach Pig mark ('R' or 'B') that would be produced for that placement.
+  // Uses the CORRECT derived-road algorithm (n=3 for Cockroach).
+  if(!lastPlaced) return '-';
+  let tg=clone(grid),tl=clone(lastPlaced);
+  let tLog=placementLog.slice();
+  let{col,row,result}=tl;
+  let newCol, newRow;
+  if(result===next){
+    if(row<5&&!tg[col+'_'+(row+1)]){tg[col+'_'+(row+1)]={result:next};newCol=col;newRow=row+1;}
+    else{
+      let nc=col+1;
+      if(!tg[nc+'_'+row]){tg[nc+'_'+row]={result:next};newCol=nc;newRow=row;}
+      else{tg[col+'_'+(row+1)]={result:next};newCol=col;newRow=row+1;}
+    }
+  } else {
+    // Different side → new column, skipping past any dragon tail cells
+    let nc=0;
+    while(tg[nc+'_0'] || tg[nc+'_5']) nc++;
+    tg[nc+'_0']={result:next};newCol=nc;newRow=0;
+  }
+  tLog.push({col:newCol,row:newRow});
+  // Return the Cockroach mark (n=3) for the most recently placed cell
+  return computeMarkForCell(tg, tLog[tLog.length-1], 3);
+}
+
+// ─── CORRECT derived-road mark computation ───
+// For any Big Road cell at {col, row}, compute its derived-road mark for a given K.
+//   K = 1 → Big Eye Boy
+//   K = 2 → Small Road
+//   K = 3 → Cockroach Pig
+//
+// Rules (standard casino derived-road logic):
+//   If row === 0:
+//     Compare colDepth(col - 1) to colDepth(col - 1 - K)
+//     Equal → 'R' (trend), different → 'B' (change)
+//   If row >= 1:
+//     refCol = column at (col - K)
+//     If refCol has a cell at the same row → 'R'
+//     Else → 'B'
+//
+// Returns '-' if the derived mark cannot yet be computed (not enough columns).
+// ─── AUTHORITATIVE DERIVED-ROAD ALGORITHM ───
+// Source: Wizard of Odds + WGM8 (both authoritative baccarat documentation).
+//
+// KEY INSIGHT — "infinitely deep" rule for dragon tails:
+// "In the event the Big Road forms a dragon tail, for purposes of the Big Eye
+//  Boy as well as the Small Road and Cockroach Pig, assume that the Big Road
+//  is infinitely deep, and ask yourself what would have happened under that
+//  assumption."
+//
+// Practically, this means we work with the CONCEPTUAL Big Road where streaks
+// simply continue downward forever (no wrap tail). We convert the physical
+// grid into this "virtual tall grid" and apply the standard rules there.
+//
+// Parameter n (distinguishes the three derived roads):
+//   n = 1 → Big Eye Boy
+//   n = 2 → Small Road
+//   n = 3 → Cockroach Pig
+//
+// CASE A — New column starter (first cell of a new streak in virtual grid):
+//   Compare depth of col-1 with depth of col-(1+n)  (virtual depths)
+//   If equal → 'R'   If different → 'B'
+//
+// CASE B — Continuation (cell in row >= 1 of virtual grid):
+//   "Move one cell to the LEFT, then one cell UP."
+//   Look at position (col - n, virtualRow) and (col - n, virtualRow - 1).
+//   If the "up" move doesn't change state (both exist or both empty) → 'R'
+//   If it does change (one exists, one doesn't) → 'B'
+
+// Build a "virtual streak map": for each physical cell on the Big Road,
+// determine its streak's logical column index (which streak it belongs to)
+// and its logical row (how deep into that streak it is, 0-indexed).
+function buildVirtualStreakMap(gridRef){
+  const cols = getCols(gridRef);
+  // streakInfo[physicalCol] = array; streakInfo[physicalCol][physicalRow] =
+  //   { streakCol, streakRow, result }
+  // where streakCol is the "virtual column" (index of the streak, 0-based)
+  // and streakRow is depth within the streak (0 = first cell, 1 = second, ...)
+  const cellInfo = {};
+  const streaks = [];  // per streak: { startCol, depth, result }
+  let curStreak = null;
+
+  // We walk columns in physical order, then within each column process row 0
+  // (which may start a new streak) then rows 1-5 (continuation), then
+  // handle wrap-tail columns (only row 5 exists, continuing the streak).
+  for(let c = 0; c < cols.length; c++){
+    const colCells = cols[c];
+    if(!colCells) continue;
+
+    // Does this column have row 0? If yes it's either a new streak starter
+    // or the very first column.
+    if(colCells[0]){
+      const r0result = colCells[0].result;
+      if(!curStreak || curStreak.result !== r0result){
+        // New streak starter
+        curStreak = { startCol: c, depth: 0, result: r0result, streakIndex: streaks.length };
+        streaks.push(curStreak);
+      }
+      // else: current streak continues from previous wrap (rare; only happens
+      // if row 0 exists in a column that was the result of double-dragon bumping)
+      // Count rows in this column
+      for(let r = 0; r < 6; r++){
+        if(!colCells[r]) break;
+        cellInfo[c + '_' + r] = {
+          streakIndex: curStreak.streakIndex,
+          streakRow: curStreak.depth,
+          result: r0result
+        };
+        curStreak.depth++;
+      }
+    } else {
+      // No row 0 — this is a wrap-tail column (only row 5 should exist)
+      if(colCells[5]){
+        cellInfo[c + '_5'] = {
+          streakIndex: curStreak.streakIndex,
+          streakRow: curStreak.depth,
+          result: curStreak.result
+        };
+        curStreak.depth++;
+      }
+    }
+  }
+
+  return { cellInfo, streaks };
+}
+
+function computeMarkForCell(gridRef, cellPos, n){
+  const { col, row } = cellPos;
+  const { cellInfo, streaks } = buildVirtualStreakMap(gridRef);
+  const info = cellInfo[col + '_' + row];
+  if(!info) return '-';
+
+  const { streakIndex, streakRow } = info;
+
+  if(streakRow === 0){
+    // CASE A: New column starter (first cell of its streak)
+    // Compare depth of streak (streakIndex - 1) with depth of streak (streakIndex - 1 - n)
+    // Wait — the rule says "compare the previous two columns" which means
+    // compare streak(streakIndex - 1) with streak(streakIndex - 2) for Big Eye (n=1),
+    // and for Small Road (n=2) we compare streak(streakIndex - 1) with streak(streakIndex - 3).
+    //
+    // So: previous streak = streakIndex - 1
+    //     n-back streak   = streakIndex - 1 - n
+    const prevIdx = streakIndex - 1;
+    const backIdx = streakIndex - 1 - n;
+    if(backIdx < 0) return '-';
+    const prevStreak = streaks[prevIdx];
+    const backStreak = streaks[backIdx];
+    if(!prevStreak || !backStreak) return '-';
+    return (prevStreak.depth === backStreak.depth) ? 'R' : 'B';
+  } else {
+    // CASE B: Continuation (streakRow >= 1)
+    // "Move one cell to the left, then one cell up" in the VIRTUAL grid.
+    // The reference is the streak n-back. The cell at (streakIndex - n, streakRow)
+    // in the virtual grid — does it exist? And (streakIndex - n, streakRow - 1)?
+    //
+    // Equivalently: does the reference streak (n-back) reach depth streakRow?
+    //              and reach depth streakRow - 1?
+    const refStreakIndex = streakIndex - n;
+    if(refStreakIndex < 0) return '-';
+    const refStreak = streaks[refStreakIndex];
+    if(!refStreak) return '-';
+    // "Left" cell: (refStreakIndex, streakRow) — exists iff refStreak.depth > streakRow
+    // "Up" cell:   (refStreakIndex, streakRow - 1) — exists iff refStreak.depth > streakRow - 1
+    const leftExists = refStreak.depth > streakRow;
+    const upExists = refStreak.depth > (streakRow - 1);
+    // If the "up" move doesn't change state (both exist or both empty) → R
+    // If it changes → B
+    return (leftExists === upExists) ? 'R' : 'B';
+  }
+}
+
+// Generate full derived-road entries for a given K (1 = Big Eye, 2 = Small, 3 = Cockroach)
+// Walks placementLog in order and emits a mark for each Big Road cell that has
+// enough context to produce one.
+function getDerivedEntries(K){
+  const entries = [];
+  for(const cell of placementLog){
+    const m = computeMarkForCell(grid, cell, K);
+    if(m === 'R' || m === 'B') entries.push(m);
+  }
+  return entries;
+}
+
+function getBigEyeEntries(){return getDerivedEntries(1);}
+function getSmallRoadEntries(){return getDerivedEntries(2);}
+function getCockRoadEntries(){return getDerivedEntries(3);}
+
+function layoutDerivedEntries(entries){
+  let placed=[];
+  if(!entries.length) return placed;
+  let dg={};
+  function isOccupied(c,r){return dg[c] && dg[c][r]!==undefined;}
+  function place(c,r,m){if(!dg[c])dg[c]={};dg[c][r]=m;placed.push({col:c,row:r,mark:m});}
+  // Track:
+  //   lastCol/lastRow — actual placement position of the previous mark (may be in wrap tail)
+  //   columnStartCol  — the column where the CURRENT run (same mark) started at row 0
+  //                     (used for choosing next col when mark changes after a wrap)
+  let lastCol=0,lastRow=0,lastMark=null,columnStartCol=0;
+  for(let i=0;i<entries.length;i++){
+    let mark=entries[i];
+    if(lastMark===null){
+      place(0,0,mark);
+      lastCol=0; lastRow=0; lastMark=mark; columnStartCol=0;
+      continue;
+    }
+    if(mark===lastMark){
+      let nextRow=lastRow+1;
+      if(nextRow<DR_ROWS && !isOccupied(lastCol,nextRow)){
+        place(lastCol,nextRow,mark);
+        lastRow=nextRow;
+      } else {
+        // Dragon tail wrap: move right at the current row (row 5)
+        let nc=lastCol+1;
+        while(isOccupied(nc,lastRow)) nc++;
+        place(nc,lastRow,mark);
+        lastCol=nc;
+      }
+    } else {
+      // Mark change → start a new column.
+      // Key fix: base the new column index on (columnStartCol + 1), not (lastCol + 1).
+      // This ensures that after a dragon-tail wrap, the new column is placed
+      // immediately adjacent to where the previous run's main column was,
+      // not pushed out to the end of the wrap tail.
+      let nc = columnStartCol + 1;
+      // Find the first column at row 0 that isn't occupied
+      while(isOccupied(nc,0)) nc++;
+      place(nc,0,mark);
+      lastCol=nc; lastRow=0; columnStartCol=nc;
+    }
+    lastMark=mark;
+  }
+  return placed;
+}
+
+function getLastSig(entries){return entries.length?entries[entries.length-1]:'-';}
+
+// ═══════════════════════════════════════════════════════════
+// v5.3 EARLY-EDGE ENGINE (FIX #1-7)
+// Early entry, break filter, chop hard filter, transition,
+// staircase, exhaustion, mirror detection.
+// ═══════════════════════════════════════════════════════════
+
+// FIX #1: Early streak formation — BB or PP with no IMMEDIATE chop context.
+// We only reject when the chop is still "live" at the moment of BB (i.e. the
+// 3 items right before the BB form a perfect alternation like P-B-P or B-P-B).
+// Chop that preceded BB but has since broken is handled as a Transition (FIX #4).
+function detectEarlyStreak(nr){
+  if(nr.length<2) return null;
+  let last=nr[nr.length-1], prev=nr[nr.length-2];
+  if(last!==prev) return null;                // not BB/PP
+  // already at 3+? not "early" anymore — mature streak handled elsewhere
+  if(nr.length>=3 && nr[nr.length-3]===last) return null;
+  // Only reject if the 3 outcomes before the BB are a strict alternation
+  // (meaning chop was still ongoing the moment BB formed).
+  if(nr.length>=5){
+    let a=nr[nr.length-5], b=nr[nr.length-4], c=nr[nr.length-3];
+    // strict alternation a≠b, b≠c, and a===c
+    if(a!==b && b!==c && a===c) return null;
+  }
+  return {side:last, strength:'early'};
+}
+
+// FIX #2: False break filter — was the last flip a single-hand noise?
+// Returns true if current last outcome is a SINGLE break from a prior streak of 3+
+function isFalseBreakCandidate(nr){
+  if(nr.length<4) return false;
+  let last=nr[nr.length-1];
+  let prev3=nr.slice(-4,-1);
+  // prev 3 all same, and last differs → single break of a 3+ streak
+  if(prev3[0]===prev3[1] && prev3[1]===prev3[2] && last!==prev3[0]) return true;
+  return false;
+}
+
+// FIX #3: Hard chop detector — stricter than isChoppy (4/5 flips in last 5)
+function isHardChop(nr){
+  if(nr.length<5) return false;
+  let l5=nr.slice(-5), ch=0;
+  for(let i=1;i<l5.length;i++) if(l5[i]!==l5[i-1]) ch++;
+  return ch>=4;                                // BPBPB or PBPBP
+}
+
+// FIX #4: Transition detector — chop just broke into a 2-in-a-row
+// Pattern: prior 4 were choppy (3+ flips), then last 2 match
+function detectChopBreakTransition(nr){
+  if(nr.length<6) return null;
+  let last=nr[nr.length-1], prev=nr[nr.length-2];
+  if(last!==prev) return null;                 // need BB or PP at tail
+  let pre=nr.slice(-6,-2), ch=0;               // 4 before the BB
+  for(let i=1;i<pre.length;i++) if(pre[i]!==pre[i-1]) ch++;
+  if(ch>=3) return {side:last, strength:'transition'};
+  return null;
+}
+
+// FIX #5 helper: Staircase (controlled trend, e.g. B,BB,BBB by columns)
+function detectStaircase(){
+  let cols=getCols(grid);
+  if(cols.length<3) return null;
+  let d1=colDepth(cols[cols.length-3]);
+  let d2=colDepth(cols[cols.length-2]);
+  let d3=colDepth(cols[cols.length-1]);
+  // Strictly increasing column depths => staircase up (follow current col side)
+  if(d1<d2 && d2<d3 && d3>=2){
+    let side=lastPlaced?lastPlaced.result:null;
+    if(side) return {side, strength:'staircase'};
+  }
+  return null;
+}
+
+// Mirror pattern — repeating BB PP BB PP (already catchable, but tag it)
+function detectMirror(nr){
+  if(nr.length<6) return null;
+  let l6=nr.slice(-6);
+  if(l6[0]===l6[1] && l6[2]===l6[3] && l6[4]===l6[5]
+     && l6[0]!==l6[2] && l6[2]!==l6[4] && l6[0]===l6[4]){
+    // Next is the opposite pair's side
+    let next = l6[4]===l6[5] ? (l6[5]==='B'?'P':'B') : null;
+    if(next) return {side:next, strength:'mirror'};
+  }
+  return null;
+}
+
+function detectPatterns(){
+  let nr=results.filter(r=>r!=='T');
+  let detected=[];
+  if(results.length>=2){
+    let li=results.lastIndexOf('T');
+    if(li>0&&li===results.length-1){let bt=results[li-1];if(bt!=='T') detected.push({name:'After Tie',pct:87,side:bt,desc:'Bet '+bt+' (won before tie)'});}
+  }
+  if(nr.length>=4){
+    let l4=nr.slice(-4);
+    if(l4[0]===l4[1]&&l4[1]===l4[2]&&l4[3]!==l4[0]) detected.push({name:'After Symbol',pct:86,side:l4[3],desc:'Follow break from streak'});
+  }
+  if(nr.length>=4){
+    let cols=getCols(grid);
+    if(cols.length>=2){
+      let lc=cols[cols.length-1],pc=cols[cols.length-2];
+      if(lc&&pc){let ll=colDepth(lc),pl=colDepth(pc);if(ll===pl&&ll>=2){let ns=lastPlaced&&lastPlaced.result==='B'?'P':'B';detected.push({name:'Box Symbol',pct:85,side:ns,desc:'Equal cols → reverse'});}}
+    }
+  }
+  if(nr.length>=10){
+    let l3=nr.slice(-3).join('');
+    let h8=nr.slice(-10,-3).join('');
+    let idx=h8.indexOf(l3);
+    if(idx>=0&&idx+3<h8.length) detected.push({name:'Historic Pattern',pct:84,side:h8[idx+3],desc:'History repeating'});
+  }
+  if(nr.length>=5){
+    let cols=getCols(grid);
+    if(cols.length>=3){
+      let l1=colDepth(cols[cols.length-3]),l2=colDepth(cols[cols.length-2]),l3=colDepth(cols[cols.length-1]);
+      if(l1>l2&&l2>l3){let h=lastPlaced?lastPlaced.result:'B';detected.push({name:'Anti-Triangle',pct:75,side:h,desc:'Decreasing cols → follow'});}
+      if(l1<l2&&l2>l3){let o=lastPlaced&&lastPlaced.result==='B'?'P':'B';detected.push({name:'Perfect Triangle',pct:75,side:o,desc:'Peak col → reverse'});}
+    }
+  }
+  if(nr.length>=6){
+    let l6=nr.slice(-6);
+    if(l6[3]===l6[4]&&l6[4]===l6[5]&&l6[3]!==l6[2]) detected.push({name:'One Up Two Down',pct:75,side:l6[2],desc:'1-2 pattern'});
+    if(l6[0]===l6[1]&&l6[1]===l6[2]&&l6[3]!==l6[2]&&l6[4]!==l6[3]&&l6[5]!==l6[4]){let ns=l6[5]==='B'?'P':'B';detected.push({name:'Butterfly Golden',pct:80,side:ns,desc:'Streak→chop T-shape'});}
+  }
+  if(nr.length>=7){
+    let l7=nr.slice(-7);
+    let bc=l7.filter(r=>r==='B').length,pc2=l7.filter(r=>r==='P').length;
+    if(bc<=1) detected.push({name:'Last 7 Underdog',pct:75,side:'B',desc:'Banker starved ('+bc+'/7)'});
+    else if(pc2<=1) detected.push({name:'Last 7 Underdog',pct:75,side:'P',desc:'Player starved ('+pc2+'/7)'});
+  }
+  // ── v5.3 EARLY-EDGE PATTERNS ──
+  let es=detectEarlyStreak(nr);
+  if(es) detected.push({name:'Early Streak',pct:82,side:es.side,desc:'BB/PP forming, no chop'});
+  let tr=detectChopBreakTransition(nr);
+  if(tr) detected.push({name:'Chop→Streak Break',pct:88,side:tr.side,desc:'Chop broke into trend'});
+  let sc=detectStaircase();
+  if(sc) detected.push({name:'Staircase',pct:83,side:sc.side,desc:'Controlled rising trend'});
+  let mr=detectMirror(nr);
+  if(mr) detected.push({name:'Mirror Repeat',pct:79,side:mr.side,desc:'BB PP BB PP cycle'});
+  return detected;
+}
+
+function getStreak(res){
+  if(!res.length) return{side:null,len:0};
+  let last=res[res.length-1];
+  if(last==='T') return getStreak(res.slice(0,-1));
+  let n=0,i=res.length-1;
+  while(i>=0&&(res[i]===last||res[i]==='T')){if(res[i]!=='T')n++;i--;}
+  return{side:last,len:n};
+}
+function isChoppy(res){
+  let nr=res.filter(r=>r!=='T');if(nr.length<6) return false;
+  let l6=nr.slice(-6),ch=0;
+  for(let i=1;i<l6.length;i++) if(l6[i]!==l6[i-1]) ch++;
+  return ch>=4;
+}
+function naturalBias(res){
+  let nr=res.filter(r=>r!=='T');if(nr.length<10) return null;
+  let b=nr.filter(r=>r==='B').length,p=nr.filter(r=>r==='P').length;
+  let ratio=b/(b+p);if(ratio>0.62) return 'B';if(ratio<0.38) return 'P';return null;
+}
+function recordSignal(side,won){signalLog.push({side,won});if(signalLog.length>30)signalLog.shift();}
+function signalAccuracy(side){
+  let rel=signalLog.filter(s=>s.side===side);if(rel.length<3) return null;
+  return Math.round(rel.filter(s=>s.won).length/rel.length*100);
+}
+
+function predict(){
+  let nr=results.filter(r=>r!=='T');
+  if(!lastPlaced||nr.length<2) return null;
+  let bSig=simulate('B'),pSig=simulate('P');
+  let streak=getStreak(results),chop=isChoppy(results),bias=naturalBias(results);
+  let bAcc=signalAccuracy('B'),pAcc=signalAccuracy('P');
+  let eyeE=getBigEyeEntries(),smallE=getSmallRoadEntries(),cockE=getCockRoadEntries();
+  let eyeSig=getLastSig(eyeE),smallSig=getLastSig(smallE),cockSig=getLastSig(cockE);
+  let patterns=detectPatterns();
+  let score={B:0,P:0},factors=[],reasons=[],activePatName='';
+
+  if(bSig==='R'&&pSig!=='R'){score.B+=30;factors.push({name:'Cockroach',val:'→ B',side:'B'});}
+  else if(pSig==='R'&&bSig!=='R'){score.P+=30;factors.push({name:'Cockroach',val:'→ P',side:'P'});}
+  else factors.push({name:'Cockroach',val:'No edge',side:'N'});
+
+  if(eyeSig==='R'&&streak.side){score[streak.side]+=8;factors.push({name:'Big Eye',val:'Trend→'+streak.side,side:streak.side});}
+  else if(eyeSig==='B'&&streak.side){let o=streak.side==='B'?'P':'B';score[o]+=6;factors.push({name:'Big Eye',val:'Change→'+o,side:o});}
+  else factors.push({name:'Big Eye',val:eyeSig==='R'?'Trend':eyeSig==='B'?'Change':'—',side:'N'});
+
+  if(smallSig==='R'&&streak.side){score[streak.side]+=6;factors.push({name:'Small Rd',val:'Trend→'+streak.side,side:streak.side});}
+  else if(smallSig==='B'&&streak.side){let o=streak.side==='B'?'P':'B';score[o]+=5;factors.push({name:'Small Rd',val:'Change→'+o,side:o});}
+  else factors.push({name:'Small Rd',val:smallSig==='R'?'Trend':smallSig==='B'?'Change':'—',side:'N'});
+
+  if(cockSig==='R'&&streak.side){score[streak.side]+=5;factors.push({name:'Cock Rd',val:'Trend→'+streak.side,side:streak.side});}
+  else if(cockSig==='B'&&streak.side){let o=streak.side==='B'?'P':'B';score[o]+=4;factors.push({name:'Cock Rd',val:'Change→'+o,side:o});}
+  else factors.push({name:'Cock Rd',val:cockSig==='R'?'Trend':cockSig==='B'?'Change':'—',side:'N'});
+
+  // ── FIX #7 (INVERTED CONFIDENCE) + FIX #5 (STREAK AGE LIMIT) ──
+  // Early streak = HIGH; mid = MEDIUM; late streak ≥5 = BLOCK/reduce.
+  if(streak.len>=6){
+    // Exhaustion zone — actively lean AGAINST
+    let o=streak.side==='B'?'P':'B';
+    score[o]+=10;
+    factors.push({name:'Streak x'+streak.len,val:'EXHAUSTED',side:o});
+    reasons.push('exhaustion x'+streak.len);
+  } else if(streak.len===5){
+    // Late streak — neutralize, don't chase
+    factors.push({name:'Streak x5',val:'Late/skip',side:'N'});
+  } else if(streak.len===4){
+    // Mid-late — small follow weight
+    score[streak.side]+=6;
+    factors.push({name:'Streak x4',val:'Fading',side:streak.side});
+  } else if(streak.len===3){
+    // Mid — moderate
+    score[streak.side]+=14;
+    factors.push({name:'Streak x3',val:'Follow',side:streak.side});
+  } else if(streak.len===2){
+    // EARLY — highest weight (FIX #1)
+    score[streak.side]+=22;
+    factors.push({name:'Streak x2',val:'EARLY→'+streak.side,side:streak.side});
+    reasons.push('early x2');
+  } else {
+    factors.push({name:'Streak x'+streak.len,val:'Watch',side:'N'});
+  }
+
+  // ── FIX #3: HARD CHOP FILTER (BPBPB / PBPBP → disable) ──
+  let hardChop=isHardChop(nr);
+  if(hardChop){
+    factors.push({name:'HARD CHOP',val:'NO BET',side:'N'});
+    reasons.push('hard chop');
+  } else if(chop){
+    let o=lastPlaced.result==='B'?'P':'B';
+    // Reduced from 18 → 10 (chop reversal is weaker than early streak in v5.3)
+    score[o]+=10;factors.push({name:'Chop',val:'Reverse',side:o});reasons.push('chop');
+  } else factors.push({name:'Chop',val:'Normal',side:'N'});
+
+  if(bias){score[bias]+=15;factors.push({name:'Balance',val:bias+' lean',side:bias});}
+  else factors.push({name:'Balance',val:'Neutral',side:'N'});
+
+  if(bAcc!==null&&pAcc!==null){
+    if(bAcc>pAcc+15){score.B+=10;factors.push({name:'History',val:'B '+bAcc+'%',side:'B'});}
+    else if(pAcc>bAcc+15){score.P+=10;factors.push({name:'History',val:'P '+pAcc+'%',side:'P'});}
+    else factors.push({name:'History',val:'Even',side:'N'});
+  } else factors.push({name:'History',val:'Building',side:'N'});
+
+  // ── FIX #2: FALSE BREAK DETECTION ──
+  // If last outcome is a single break from a 3+ streak, do NOT flip —
+  // wait for 2nd confirmation before treating as reversal.
+  let falseBreak=isFalseBreakCandidate(nr);
+  if(falseBreak){
+    factors.push({name:'False-Break?',val:'Await confirm',side:'N'});
+    reasons.push('break unconfirmed');
+  }
+
+  // ── FIX #6: EARLY PATTERNS WEIGHTED HIGHER THAN ROADS ──
+  // Early/transition patterns get multiplier; roads become confirmation only.
+  if(patterns.length>0){
+    let best=patterns.reduce((a,b)=>a.pct>b.pct?a:b);
+    let w=Math.round((best.pct-70)*1.5);
+    // v5.3: boost early-edge patterns
+    if(best.name==='Early Streak') w=Math.round(w*1.4);
+    else if(best.name==='Chop→Streak Break') w=Math.round(w*1.6);
+    else if(best.name==='Staircase') w=Math.round(w*1.3);
+    score[best.side]+=w;reasons.push(best.name);activePatName=best.name;
+    factors.push({name:'Pattern',val:best.name.slice(0,9),side:best.side});
+  } else factors.push({name:'Pattern',val:'None',side:'N'});
+
+  score.B+=3;
+  let diff=score.B-score.P;
+
+  // ── FIX #8: NO-TRADE ZONES (force SKIP) ──
+  if(hardChop){
+    return{action:'🛑 SKIP (HARD CHOP)',sub:'BPBP pattern — no edge, no bet',conf:0,color:'#f59e0b',bSig,pSig,eyeSig,smallSig,cockSig,factors,side:null,score,streak,chop,patterns,betSize:0,betLabel:'No bet',betColor:'#888'};
+  }
+  if(streak.len>=6){
+    return{action:'🛑 SKIP (EXHAUSTION)',sub:'Streak x'+streak.len+' — too late to chase',conf:0,color:'#f59e0b',bSig,pSig,eyeSig,smallSig,cockSig,factors,side:null,score,streak,chop,patterns,betSize:0,betLabel:'No bet',betColor:'#888'};
+  }
+  if(falseBreak && Math.abs(diff)<30){
+    return{action:'🛑 SKIP (FALSE BREAK)',sub:'Single break unconfirmed — wait 1 more hand',conf:0,color:'#f59e0b',bSig,pSig,eyeSig,smallSig,cockSig,factors,side:null,score,streak,chop,patterns,betSize:0,betLabel:'No bet',betColor:'#888'};
+  }
+  // Signals-conflict SKIP (unchanged)
+  if(Math.abs(diff)<20){
+    return{action:'🛑 SKIP',sub:'Signals conflict — wait for clear edge',conf:0,color:'#f59e0b',bSig,pSig,eyeSig,smallSig,cockSig,factors,side:null,score,streak,chop,patterns,betSize:0,betLabel:'No bet',betColor:'#888'};
+  }
+  let side=diff>0?'B':'P';
+  let conf=Math.min(95,40+Math.round(Math.abs(diff)*0.85));
+  let action=side==='B'?'🎯 BET BANKER':'🎯 BET PLAYER';
+  let sub=reasons.length?'Edge: '+reasons.join(' · '):'Road + pattern aligned';
+  let color=side==='B'?'#dc2626':'#2563eb';
+  let base=getBaseBet(),aligned=factors.filter(f=>f.side===side).length;
+  let betSize,betLabel,betColor;
+  if(conf>=70&&aligned>=3){betSize=base*2;betLabel='💜 BIG BET x2 (₱'+betSize+')';betColor='#a855f7';}
+  else if(conf>=50){betSize=base;betLabel='BET (₱'+betSize+')';betColor=color;}
+  else{betSize=Math.round(base*0.5);betLabel='⚡ HALF (₱'+betSize+')';betColor='#f59e0b';}
+  return{action,sub,conf,color,bSig,pSig,eyeSig,smallSig,cockSig,factors,side,score,streak,chop,patterns,betSize,betLabel,betColor,activePatName};
+}
+
+function add(r){
+  history.push({grid:clone(grid),lastPlaced:clone(lastPlaced),results:[...results],signalLog:[...signalLog],sessionPnL,sessionBets,sessionWins,curWinStreak,curLossStreak,peakWinStreak,peakLossStreak,placementLog:[...placementLog],betLogLen:betLog.length});
+  if(r==='T'){
+    if(lastPlaced){let k=lastPlaced.col+'_'+lastPlaced.row;grid[k].tieCount=(grid[k].tieCount||0)+1;}
+    results.push('T');
+    scheduleRender();return;
+  }
+  let pred=predict();
+  if(pred&&pred.side&&pred.betSize>0){
+    let won=r===pred.side;
+    recordSignal(pred.side,won);sessionBets++;
+    betLog.push(won);
+    if(won){
+      sessionWins++;
+      let pay=pred.side==='B'?Math.round(pred.betSize*0.95):pred.betSize;
+      sessionPnL+=pay;
+      // Update streak tracking
+      curWinStreak++;
+      curLossStreak=0;
+      if(curWinStreak>peakWinStreak) peakWinStreak=curWinStreak;
+    } else {
+      sessionPnL-=pred.betSize;
+      // Update streak tracking
+      curLossStreak++;
+      curWinStreak=0;
+      if(curLossStreak>peakLossStreak) peakLossStreak=curLossStreak;
+    }
+  }
+  placeBigRoad(r);results.push(r);
+  scheduleRender();
+}
+function undo(){
+  if(!history.length) return;
+  let s=history.pop();
+  grid=s.grid;lastPlaced=s.lastPlaced;results=s.results;signalLog=s.signalLog;
+  sessionPnL=s.sessionPnL;sessionBets=s.sessionBets;sessionWins=s.sessionWins;
+  // Restore streak tracking (handle older snapshots gracefully)
+  curWinStreak=s.curWinStreak||0;
+  curLossStreak=s.curLossStreak||0;
+  peakWinStreak=s.peakWinStreak||0;
+  peakLossStreak=s.peakLossStreak||0;
+  placementLog=s.placementLog?[...s.placementLog]:[];
+  // Trim betLog back to the snapshot length (tolerant of older snapshots w/o field)
+  if(typeof s.betLogLen === 'number' && betLog.length > s.betLogLen){
+    betLog.length = s.betLogLen;
+  }
+  scheduleRender();
+}
+function resetGame(){
+  grid={};history=[];lastPlaced=null;results=[];signalLog=[];
+  sessionPnL=0;sessionBets=0;sessionWins=0;
+  curWinStreak=0;curLossStreak=0;peakWinStreak=0;peakLossStreak=0;
+  placementLog=[];
+  betLog=[];
+  tmrReset();
+  scheduleRender();
+}
+
+function renderBigRoad(){
+  let t=document.getElementById('bigRoad');t.innerHTML='';
+  const frag=document.createDocumentFragment();
+  for(let r=0;r<BR_ROWS;r++){
+    let tr=document.createElement('tr');
+    for(let c=0;c<BR_COLS;c++){let td=document.createElement('td');td.id='br_'+c+'_'+r;tr.appendChild(td);}
+    frag.appendChild(tr);
+  }
+  t.appendChild(frag);
+  Object.keys(grid).forEach(k=>{
+    let[x,y]=k.split('_').map(Number);
+    let cell=document.getElementById('br_'+x+'_'+y);if(!cell) return;
+    let d=document.createElement('div');d.className='circle '+(grid[k].result==='B'?'red':'blue');
+    if(grid[k].tieCount){let tb=document.createElement('div');tb.className='tieBadge';tb.textContent=grid[k].tieCount;d.appendChild(tb);}
+    cell.appendChild(d);
+  });
+}
+
+function renderDerivedRoad(tableId, entries, type){
+  let t=document.getElementById(tableId);t.innerHTML='';
+  const frag=document.createDocumentFragment();
+  for(let r=0;r<DR_ROWS;r++){
+    let tr=document.createElement('tr');
+    for(let c=0;c<DR_COLS;c++){let td=document.createElement('td');td.id=tableId+'_'+c+'_'+r;tr.appendChild(td);}
+    frag.appendChild(tr);
+  }
+  t.appendChild(frag);
+  let placed=layoutDerivedEntries(entries);
+  placed.forEach(p=>{
+    if(p.col>=DR_COLS||p.row>=DR_ROWS) return;
+    let cell=document.getElementById(tableId+'_'+p.col+'_'+p.row);
+    if(!cell) return;
+    let d=document.createElement('div');
+    let m=p.mark;
+    if(type==='eye'){d.className=m==='R'?'eye-red':'eye-blue';}
+    else if(type==='small'){d.className=m==='R'?'small-red':'small-blue';}
+    else{d.className='cock-slash '+(m==='R'?'cock-red':'cock-blue');d.textContent='/';}
+    cell.appendChild(d);
+  });
+}
+
+// ════════════════════════════════════════════════════
+// STREAK FREQUENCY ANALYSIS (v5.6)
+// Walks the full betLog and counts how many times each
+// win-streak length and loss-streak length has occurred.
+// A run of length N increments the bucket for N exactly —
+// e.g. a 4-win streak counts as one "×4", NOT as four "×1"s
+// or a "×2" + a "×3". Streaks of length 1 are not displayed.
+// ════════════════════════════════════════════════════
+function computeStreakFrequencies(){
+  // Buckets for lengths 2, 3, 4, 5+ (runs of exactly 2/3/4, and runs of 5 or more)
+  const result = {
+    w: {2:0, 3:0, 4:0, 5:0},   // "5" key = 5+
+    l: {2:0, 3:0, 4:0, 5:0},
+    peakW: 0,
+    peakL: 0
+  };
+  if(!betLog.length) return result;
+
+  let i = 0;
+  while(i < betLog.length){
+    let val = betLog[i];
+    let runLen = 1;
+    while(i + runLen < betLog.length && betLog[i + runLen] === val) runLen++;
+    // Bucket it
+    if(runLen >= 2){
+      let bucket = runLen >= 5 ? 5 : runLen;
+      if(val) result.w[bucket]++;
+      else result.l[bucket]++;
+    }
+    if(val && runLen > result.peakW) result.peakW = runLen;
+    if(!val && runLen > result.peakL) result.peakL = runLen;
+    i += runLen;
+  }
+  return result;
+}
+
+function renderStreakFreqTable(){
+  const f = computeStreakFrequencies();
+  const lengths = [2, 3, 4, 5];
+
+  // Fill W and L count cells
+  lengths.forEach(n=>{
+    let wEl = document.getElementById('sf-w-' + n);
+    let lEl = document.getElementById('sf-l-' + n);
+    if(wEl){
+      wEl.textContent = f.w[n];
+      wEl.classList.toggle('sf-zero', f.w[n] === 0);
+    }
+    if(lEl){
+      lEl.textContent = f.l[n];
+      lEl.classList.toggle('sf-zero', f.l[n] === 0);
+      // Visual warning glow on loss cells when the count is meaningful (2+)
+      lEl.classList.toggle('sf-hot', f.l[n] >= 2);
+    }
+  });
+
+  // Peak row: per column N, show the max streak of winners OR losers ≥ N
+  // (we track best across both W and L so it's genuinely useful context)
+  lengths.forEach(n=>{
+    let peakEl = document.getElementById('sf-peak-' + n);
+    if(!peakEl) return;
+    // The peak for this column = max(peakW, peakL) if at least N, else —
+    let best = Math.max(f.peakW, f.peakL);
+    if(best < n){
+      peakEl.textContent = '—';
+      peakEl.classList.add('sf-zero');
+    } else {
+      // Indicate which side (W or L) holds the peak at this threshold
+      let isW = f.peakW >= f.peakL;
+      peakEl.textContent = best + (isW ? 'W' : 'L');
+      peakEl.classList.remove('sf-zero');
+      // Color hint: red if loss-side peak, green if win-side
+      peakEl.style.color = isW ? '#4ade80' : '#f87171';
+    }
+  });
+}
+
+function render(){
+  renderBigRoad();
+  renderDerivedRoad('bigEyeRoad',getBigEyeEntries(),'eye');
+  renderDerivedRoad('smallRoad',getSmallRoadEntries(),'small');
+  renderDerivedRoad('cockroachRoad',getCockRoadEntries(),'cock');
+  let pred=predict();
+  let nr=results.filter(r=>r!=='T');
+  document.getElementById('roundCount').textContent='Round '+results.length;
+  document.getElementById('st-rounds').textContent=results.length;
+  document.getElementById('st-b').textContent=nr.filter(r=>r==='B').length;
+  document.getElementById('st-p').textContent=nr.filter(r=>r==='P').length;
+  let streak=getStreak(results);
+  document.getElementById('st-streak').textContent=streak.side?streak.len+streak.side:'—';
+
+  // ── Loss Streak: compute based on prediction history (signalLog) ──
+  // signalLog tracks each bet we made and whether it won; count trailing losses
+  let lossStreak = 0;
+  for(let i = signalLog.length - 1; i >= 0; i--){
+    if(!signalLog[i].won) lossStreak++;
+    else break;
+  }
+  const lossEl = document.getElementById('st-loss-streak');
+  const lossBox = document.getElementById('st-loss-box');
+  lossEl.textContent = lossStreak;
+  if(lossStreak >= 5){
+    lossEl.style.color = '#fca5a5';
+    lossBox.classList.add('loss-alert');
+  } else {
+    lossEl.style.color = lossStreak >= 3 ? '#fde68a' : (lossStreak > 0 ? '#f87171' : '#94a3b8');
+    lossBox.classList.remove('loss-alert');
+  }
+
+  // ── Win Streak: mirror of Loss Streak, counts trailing wins in signalLog ──
+  let winStreak = 0;
+  for(let i = signalLog.length - 1; i >= 0; i--){
+    if(signalLog[i].won) winStreak++;
+    else break;
+  }
+  const winEl = document.getElementById('st-win-streak');
+  const winBox = document.getElementById('st-win-box');
+  if(winEl && winBox){
+    winEl.textContent = winStreak;
+    if(winStreak >= 5){
+      // Celebration mode at 5+ consecutive wins
+      winEl.style.color = '#86efac';
+      winBox.classList.add('win-alert');
+    } else {
+      // Progressive green shades: pale at 1-2, stronger at 3-4
+      winEl.style.color = winStreak >= 3 ? '#86efac' : (winStreak > 0 ? '#4ade80' : '#94a3b8');
+      winBox.classList.remove('win-alert');
+    }
+  }
+
+  // ── Session Summary: Peak streaks & Win/Loss percentages ──
+  // Peak streaks are tracked independently of signalLog (which caps at 30)
+  // so they persist for the entire session.
+  const winPct = sessionBets > 0 ? Math.round((sessionWins / sessionBets) * 100) : null;
+  const lossPct = sessionBets > 0 ? 100 - winPct : null;
+  const winCount = sessionWins;
+  const lossCount = sessionBets - sessionWins;
+
+  // Toggle mode: 'pct' (default) shows % and label "Win %"
+  //              'count' shows raw count and label "Wins"
+  const showCount = (window._winLossDisplayMode === 'count');
+  const winStr  = sessionBets === 0 ? '—' : (showCount ? String(winCount)  : winPct  + '%');
+  const lossStr = sessionBets === 0 ? '—' : (showCount ? String(lossCount) : lossPct + '%');
+
+  const pwEl = document.getElementById('st-peak-win');
+  const plEl = document.getElementById('st-peak-loss');
+  const wpEl = document.getElementById('st-win-pct');
+  const lpEl = document.getElementById('st-loss-pct');
+  const wpLbl = document.getElementById('st-win-pct-lbl');
+  const lpLbl = document.getElementById('st-loss-pct-lbl');
+  if(pwEl) pwEl.textContent = peakWinStreak;
+  if(plEl) plEl.textContent = peakLossStreak;
+  // Streak frequency table (v5.6)
+  renderStreakFreqTable();
+  if(wpLbl) wpLbl.textContent = showCount ? 'Wins' : 'Win %';
+  if(lpLbl) lpLbl.textContent = showCount ? 'Losses' : 'Loss %';
+  if(wpEl){
+    wpEl.textContent = winStr;
+    // Color coding is always based on the underlying percentage
+    if(winPct === null) wpEl.style.color = '#94a3b8';
+    else if(winPct >= 50) wpEl.style.color = '#4ade80';
+    else if(winPct >= 40) wpEl.style.color = '#fde68a';
+    else wpEl.style.color = '#f87171';
+  }
+  if(lpEl){
+    lpEl.textContent = lossStr;
+    if(lossPct === null) lpEl.style.color = '#94a3b8';
+    else if(lossPct >= 60) lpEl.style.color = '#fca5a5';
+    else if(lossPct >= 50) lpEl.style.color = '#fde68a';
+    else lpEl.style.color = '#86efac';
+  }
+
+  const hd=document.getElementById('historyDots');
+  hd.innerHTML='';
+  const hdFrag=document.createDocumentFragment();
+  results.slice(-24).forEach(r=>{let s=document.createElement('span');s.className='hd hd-'+(r==='B'?'b':r==='P'?'p':'t');hdFrag.appendChild(s);});
+  hd.appendChild(hdFrag);
+
+  if(pred){
+    let rsFn=s=>s==='R'?'🔴 Trend':s==='B'?'🔵 Change':'—';
+    let rsCol=s=>s==='R'?'#fca5a5':s==='B'?'#93c5fd':'var(--text3)';
+    ['eye','small','cock'].forEach((k,i)=>{
+      let sig=[pred.eyeSig,pred.smallSig,pred.cockSig][i];
+      let el=document.getElementById('rs-'+k);el.textContent=rsFn(sig);el.style.color=rsCol(sig);
+    });
+
+    // ── Road Signal Consensus Glow (Option 3) ──
+    // - All 3 agree on same signal → green ✓ glow on all three boxes
+    // - 2 of 3 agree → colored ★ glow only on the two that agree
+    // - All 3 differ or none active → no glow
+    // Signals: 'R' = Trend, 'B' = Change, '-' = no signal
+    const boxes = {
+      eye: document.getElementById('rs-eye-box'),
+      small: document.getElementById('rs-small-box'),
+      cock: document.getElementById('rs-cock-box')
+    };
+    // Clear all glow classes first
+    Object.values(boxes).forEach(b=>{
+      b.classList.remove('priority-r','priority-b','consensus-all');
+    });
+
+    const sigs = { eye: pred.eyeSig, small: pred.smallSig, cock: pred.cockSig };
+    const activeKeys = Object.keys(sigs).filter(k => sigs[k] === 'R' || sigs[k] === 'B');
+
+    if(activeKeys.length === 3){
+      // All three have active signals — check for consensus
+      const vals = activeKeys.map(k => sigs[k]);
+      if(vals[0] === vals[1] && vals[1] === vals[2]){
+        // Full consensus — glow all three green
+        Object.values(boxes).forEach(b => b.classList.add('consensus-all'));
+      } else {
+        // Find majority (2 of 3)
+        const rCount = vals.filter(v => v === 'R').length;
+        const bCount = vals.filter(v => v === 'B').length;
+        if(rCount === 2){
+          activeKeys.filter(k => sigs[k] === 'R').forEach(k => boxes[k].classList.add('priority-r'));
+        } else if(bCount === 2){
+          activeKeys.filter(k => sigs[k] === 'B').forEach(k => boxes[k].classList.add('priority-b'));
+        }
+        // If rCount === 1 && bCount === 1 (with 1 inactive) won't happen here since all 3 active
+      }
+    } else if(activeKeys.length === 2){
+      // Two active, one inactive — if both agree, glow both with majority color
+      const v1 = sigs[activeKeys[0]], v2 = sigs[activeKeys[1]];
+      if(v1 === v2){
+        const cls = v1 === 'R' ? 'priority-r' : 'priority-b';
+        activeKeys.forEach(k => boxes[k].classList.add(cls));
+      }
+      // If they disagree with only 2 active, no majority exists → no glow
+    }
+    // activeKeys.length === 0 or 1 → no glow (insufficient signal)
+
+    document.getElementById('sig-b-circle').className='predCircle '+(pred.bSig==='R'?'pred-red':pred.bSig==='B'?'pred-blue':'pred-gray');
+    document.getElementById('sig-p-circle').className='predCircle '+(pred.pSig==='R'?'pred-red':pred.pSig==='B'?'pred-blue':'pred-gray');
+    document.getElementById('factorsGrid').innerHTML=pred.factors.slice(0,8).map(f=>`<div class="fbox"><div class="fbox-name">${f.name}</div><div class="fbox-val" style="color:${f.side==='B'?'#fca5a5':f.side==='P'?'#93c5fd':'#64748b'}">${f.val}</div></div>`).join('');
+  } else {
+    // No prediction → clear all glow classes
+    ['rs-eye-box','rs-small-box','rs-cock-box'].forEach(id=>{
+      const b = document.getElementById(id);
+      if(b) b.classList.remove('priority-r','priority-b','consensus-all');
+    });
+  }
+  let pr=document.getElementById('patternRadar'),ap=document.getElementById('activePatterns');
+  if(!pred||!pred.patterns||!pred.patterns.length){
+    pr.innerHTML='<div class="no-pat">No patterns detected</div>';
+    ap.innerHTML='<div class="no-pattern">No active patterns</div>';
+  } else {
+    pr.innerHTML=pred.patterns.slice(0,6).map(p=>`<div class="pat-item"><span class="pat-dot" style="background:${p.side==='B'?'#dc2626':'#2563eb'}"></span><span class="pat-name">${p.name}</span><span class="pat-pct">${p.pct}%</span></div>`).join('');
+    ap.innerHTML=pred.patterns.map(p=>`<div class="ap-item"><div><div class="ap-name" style="color:${p.side==='B'?'#fca5a5':'#93c5fd'}">${p.name}</div><div style="font-size:8px;color:var(--text3)">${p.desc}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:1px"><span class="ap-pct">${p.pct}%</span><span class="ap-badge">${p.side}</span></div></div>`).join('');
+  }
+  let rm=document.getElementById('recMain'),rb=document.getElementById('recBadges'),rs=document.getElementById('recSub');
+  let br=document.getElementById('betRow'),cb=document.getElementById('confBar'),cl=document.getElementById('confLbl');
+  if(!pred){rm.textContent='START';rm.style.color='var(--text3)';rs.textContent='Enter results to begin';br.style.display='none';cb.style.width='0%';cl.textContent='Confidence: —';rb.innerHTML='';return;}
+  rm.textContent=pred.action;
+  rm.style.color=pred.side==='B'?'#ef4444':pred.side==='P'?'#60a5fa':'#f59e0b';
+  rs.textContent=pred.sub;
+  let badges='';
+  if(pred.streak&&pred.streak.len>=4) badges+=`<span class="badge b-hot">🔥 x${pred.streak.len}</span>`;
+  if(pred.chop) badges+=`<span class="badge b-chop">〜 Chop</span>`;
+  if(pred.action.includes('SKIP')) badges+=`<span class="badge b-skip">⚠ Skip</span>`;
+  if(pred.betSize>getBaseBet()) badges+=`<span class="badge b-big">💜 Big</span>`;
+  if(pred.activePatName) badges+=`<span class="badge b-pat">📐 ${pred.activePatName.slice(0,8)}</span>`;
+  rb.innerHTML=badges;
+  if(pred.betSize>0){br.style.display='flex';br.innerHTML=`<span class="bet-dot" style="background:${pred.betColor}"></span>${pred.betLabel}`;}
+  else br.style.display='none';
+  cb.style.width=pred.conf+'%';cb.style.background=pred.color;
+  cl.textContent='Confidence: '+pred.conf+'%';
+}
+
+render();
+ogUpdateUI(null);
+lbUpdateUI(null);
+fibUpdateUI(null);
+martUpdateUI(null);
+tmrUpdateUI();
+</script>
+</body>
+</html>
