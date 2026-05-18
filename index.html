@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover,user-scalable=yes">
 <meta name="theme-color" content="#020617">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -535,106 +535,14 @@ table.cock-road td{width:14px;height:14px;border:0.5px solid #eedde0;vertical-al
   .mobile-menu-btn{top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left))}
 }
 
-/* ═══════════════════════════════════════════════════════════
-   SAMSUNG A72 PORTRAIT — FULL DESKTOP SCALE-TO-FIT
-   A72 physical screen: 1080×2400, portrait browser viewport
-   with chrome/nav bar ≈ 412×800 CSS px (device-pixel-ratio 2.625).
-   Strategy: keep the full desktop layout (sidebar + main, ~1200px
-   wide) and scale the entire #scaleRoot to fill exactly the
-   available viewport width, locking height so nothing scrolls.
-   The JS below reads the real viewport at runtime and applies
-   the exact scale factor.
-═══════════════════════════════════════════════════════════ */
-html, body {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  margin: 0;
-  padding: 0;
-  background: #020617;
-}
-
-/* JS sets all sizing/transform inline — CSS just sets defaults */
-#scaleShell {
-  position: fixed;
-  top: 0; left: 0;
-  overflow: hidden;
-  background: #020617;
-}
-
-#scaleRoot {
-  transform-origin: top left;
-  overflow: hidden;
-}
-
-/* Override body/app so they fill scaleRoot exactly */
-#scaleRoot .app {
-  width: 1200px;
-  height: 860px;
-  min-height: unset;
-  overflow: hidden;
-  display: flex;
-  flex-direction: row;
-}
-
-/* Sidebar stays fixed height inside scaleRoot, not sticky/fixed */
-#scaleRoot .sidebar {
-  height: 860px !important;
-  max-height: 860px;
-  position: relative !important;
-  top: unset !important; left: unset !important;
-  transform: none !important;
-  overflow-y: auto;
-  overflow-x: hidden;
-  flex-shrink: 0;
-}
-
-/* Main area fills remaining width, no scroll */
-#scaleRoot .main {
-  flex: 1;
-  min-width: 0;
-  height: 860px;
-  overflow: hidden;
-  padding: 10px;
-}
-
-/* Hide the mobile hamburger — not needed in scale mode */
-#scaleRoot .mobile-menu-btn { display: none !important; }
-
-/* Roads: hide horizontal scrollbar since we scale to fit */
-#scaleRoot .big-road-wrap,
-#scaleRoot .derived-board-wrap {
-  overflow: hidden;
-}
-
-/* Tighten up sections so everything fits in 860px height */
-#scaleRoot .big-road-wrap { margin-bottom: 5px; }
-#scaleRoot .derived-row   { margin-bottom: 6px; gap: 5px; }
-#scaleRoot .bottom-grid   { gap: 5px; }
-#scaleRoot .card          { padding: 7px; }
-#scaleRoot .card-title    { margin-bottom: 5px; }
-#scaleRoot .ctrl-grid button { padding: 7px 4px; font-size: 12px; min-height: 0; }
-#scaleRoot .stats-grid    { gap: 3px; }
-#scaleRoot .stat-box      { padding: 4px 3px; }
-#scaleRoot .stat-num      { font-size: 14px; }
-#scaleRoot .sess-sum-row  { margin-top: 4px; gap: 3px; }
-#scaleRoot .sess-sum-num  { font-size: 11px; }
-#scaleRoot .tmr-display   { font-size: 20px; padding: 2px 0; }
-#scaleRoot .rec-main      { font-size: 15px; }
-#scaleRoot .tmr-wrap      { margin-top: 5px; padding: 6px; }
-#scaleRoot .tmr-controls  { margin-top: 4px; }
-#scaleRoot .page-hdr      { margin-bottom: 6px; }
-#scaleRoot .sf-grid       { padding: 3px; gap: 2px; }
-#scaleRoot .sf-cell       { min-height: 18px; font-size: 10px; }
-
 </style>
 </head>
 <body>
+<!-- Mobile hamburger (visible <768px) -->
+<button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileSidebar()" aria-label="Open menu">☰</button>
 <!-- Backdrop behind drawer (tap to close) -->
 <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeMobileSidebar()"></div>
 
-<div id="scaleShell">
-<div id="scaleRoot">
 <div class="app">
 <!-- ═══════════ SIDEBAR ═══════════ -->
 <div class="sidebar" id="sidebar">
@@ -1144,9 +1052,8 @@ html, body {
       </div>
     </div>
   </div>
-</div><!-- /.app -->
-</div><!-- /#scaleRoot -->
-</div><!-- /#scaleShell -->
+</div>
+</div>
 
 <script>
 // ════════════════════════════════════════════════════
@@ -3265,65 +3172,6 @@ lbUpdateUI(null);
 fibUpdateUI(null);
 martUpdateUI(null);
 tmrUpdateUI();
-
-// ═══════════════════════════════════════════════════════════
-// SCALE-TO-FIT ENGINE — fills 100% of screen, no scroll
-// Design canvas: 1200 × 860. We scale it to exactly cover
-// the device viewport using transform-origin top left.
-// ═══════════════════════════════════════════════════════════
-(function(){
-  var DESIGN_W = 1200;
-  var DESIGN_H = 2000;
-
-  function applyScale(){
-    var vw = window.innerWidth;
-    var vh = window.innerHeight;
-
-    // Scale to fill width; if height overflows, use height scale instead
-    var scaleX = vw / DESIGN_W;
-    var scaleY = vh / DESIGN_H;
-    // Use scaleX to fill full width (portrait). If content is taller, use scaleY.
-    var scale  = Math.min(scaleX, scaleY);
-
-    var root  = document.getElementById('scaleRoot');
-    var shell = document.getElementById('scaleShell');
-    if(!root || !shell) return;
-
-    // Force shell to exactly fill the viewport
-    shell.style.cssText = [
-      'position:fixed',
-      'top:0','left:0',
-      'width:' + vw + 'px',
-      'height:' + vh + 'px',
-      'overflow:hidden',
-      'background:#020617'
-    ].join(';');
-
-    // Set scaleRoot to design dimensions, then scale it
-    root.style.cssText = [
-      'width:'  + DESIGN_W + 'px',
-      'height:' + DESIGN_H + 'px',
-      'min-width:' + DESIGN_W + 'px',
-      'transform:scale(' + scale + ')',
-      'transform-origin:top left',
-      'overflow:hidden',
-      'display:flex',
-      'flex-direction:row',
-      // Position so scaled content is centered
-      'margin-left:' + ((vw - DESIGN_W * scale) / 2) + 'px',
-      'margin-top:'  + ((vh - DESIGN_H * scale) / 2) + 'px'
-    ].join(';');
-  }
-
-  // Run immediately and on every resize / orientation change
-  applyScale();
-  window.addEventListener('resize', applyScale);
-  window.addEventListener('orientationchange', function(){ setTimeout(applyScale, 200); });
-  // Re-check after browser chrome hides (address bar collapses on scroll)
-  setTimeout(applyScale, 300);
-  setTimeout(applyScale, 800);
-  setTimeout(applyScale, 1500);
-})();
 </script>
 </body>
 </html>
