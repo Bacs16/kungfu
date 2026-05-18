@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=1200,initial-scale=1.0,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#020617">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -549,35 +549,28 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
+  margin: 0;
+  padding: 0;
+  background: #020617;
 }
 
-/* Outer shell — always 100vw × 100vh, no scroll */
+/* JS sets all sizing/transform inline — CSS just sets defaults */
 #scaleShell {
-  width: 100vw;
-  height: 100vh;
-  overflow: hidden;
   position: fixed;
   top: 0; left: 0;
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-start;
+  overflow: hidden;
+  background: #020617;
 }
 
-/* The thing we scale — desktop dimensions */
 #scaleRoot {
-  width: 1200px;
-  min-width: 1200px;
-  height: 860px;       /* design height at 1x */
   transform-origin: top left;
   overflow: hidden;
-  display: flex;
-  flex-direction: row;
 }
 
 /* Override body/app so they fill scaleRoot exactly */
 #scaleRoot .app {
-  width: 100%;
-  height: 100%;
+  width: 1200px;
+  height: 860px;
   min-height: unset;
   overflow: hidden;
   display: flex;
@@ -3274,50 +3267,62 @@ martUpdateUI(null);
 tmrUpdateUI();
 
 // ═══════════════════════════════════════════════════════════
-// SCALE-TO-FIT ENGINE — Samsung A72 Portrait (and any phone)
-// Scales the entire 1200×860 desktop layout to fill the real
-// viewport exactly, maintaining aspect ratio and centering.
-// Runs on load + resize (orientation change).
+// SCALE-TO-FIT ENGINE — fills 100% of screen, no scroll
+// Design canvas: 1200 × 860. We scale it to exactly cover
+// the device viewport using transform-origin top left.
 // ═══════════════════════════════════════════════════════════
 (function(){
   var DESIGN_W = 1200;
   var DESIGN_H = 860;
 
   function applyScale(){
-    var vw = window.innerWidth  || document.documentElement.clientWidth  || 412;
-    var vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
 
+    // Scale to fill width; if height overflows, use height scale instead
     var scaleX = vw / DESIGN_W;
     var scaleY = vh / DESIGN_H;
-    // Use the smaller of the two so nothing clips
+    // Use scaleX to fill full width (portrait). If content is taller, use scaleY.
     var scale  = Math.min(scaleX, scaleY);
 
     var root  = document.getElementById('scaleRoot');
     var shell = document.getElementById('scaleShell');
     if(!root || !shell) return;
 
-    // Scale the content
-    root.style.transform = 'scale(' + scale + ')';
-    root.style.width     = DESIGN_W + 'px';
-    root.style.height    = DESIGN_H + 'px';
+    // Force shell to exactly fill the viewport
+    shell.style.cssText = [
+      'position:fixed',
+      'top:0','left:0',
+      'width:' + vw + 'px',
+      'height:' + vh + 'px',
+      'overflow:hidden',
+      'background:#020617'
+    ].join(';');
 
-    // Center horizontally & vertically inside the shell
-    var offsetX = Math.max(0, (vw  - DESIGN_W * scale) / 2);
-    var offsetY = Math.max(0, (vh  - DESIGN_H * scale) / 2);
-    root.style.marginLeft = offsetX + 'px';
-    root.style.marginTop  = offsetY + 'px';
-
-    // Shell = full viewport, no overflow
-    shell.style.width  = vw + 'px';
-    shell.style.height = vh + 'px';
+    // Set scaleRoot to design dimensions, then scale it
+    root.style.cssText = [
+      'width:'  + DESIGN_W + 'px',
+      'height:' + DESIGN_H + 'px',
+      'min-width:' + DESIGN_W + 'px',
+      'transform:scale(' + scale + ')',
+      'transform-origin:top left',
+      'overflow:hidden',
+      'display:flex',
+      'flex-direction:row',
+      // Position so scaled content is centered
+      'margin-left:' + ((vw - DESIGN_W * scale) / 2) + 'px',
+      'margin-top:'  + ((vh - DESIGN_H * scale) / 2) + 'px'
+    ].join(';');
   }
 
+  // Run immediately and on every resize / orientation change
   applyScale();
-  window.addEventListener('resize',           applyScale);
-  window.addEventListener('orientationchange',applyScale);
-  // Also re-apply after a short delay for mobile browser chrome hiding
-  setTimeout(applyScale, 400);
-  setTimeout(applyScale, 1200);
+  window.addEventListener('resize', applyScale);
+  window.addEventListener('orientationchange', function(){ setTimeout(applyScale, 200); });
+  // Re-check after browser chrome hides (address bar collapses on scroll)
+  setTimeout(applyScale, 300);
+  setTimeout(applyScale, 800);
+  setTimeout(applyScale, 1500);
 })();
 </script>
 </body>
